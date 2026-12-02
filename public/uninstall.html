@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sorry to see you go</title><link rel="icon" href="/brilworks-dark.png">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f7fb;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#0f172a}
+.wrap{max-width:560px;margin:0 auto;padding:36px 20px 60px}.logo{height:26px;margin-bottom:22px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:26px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+h1{font-size:22px;margin:0 0 6px}p.sub{margin:0 0 20px;color:#475569}h2{font-size:15px;margin:22px 0 8px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid #e2e8f0;border-radius:9px;margin-bottom:7px;cursor:pointer}
+label.opt:hover{background:#f8fafc}label.opt input{margin-top:4px}
+textarea{width:100%;min-height:84px;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:inherit;resize:vertical}
+button{margin-top:20px;background:#2563eb;color:#fff;border:0;border-radius:9px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.hint{color:#64748b;font-size:13px;margin-top:10px}.hp{position:absolute;left:-9999px}#done{display:none;text-align:center;padding:30px 10px}
+</style></head><body><div class="wrap"><img class="logo" src="/brilworks-dark.png" alt="Brilworks">
+<div class="card" id="form"><h1 id="title">Sorry to see you go</h1><p class="sub">Two quick questions help us make it better. It takes 20 seconds and is anonymous.</p>
+<h2>1. What is the main reason you removed it?</h2><div id="reasons"></div>
+<h2>2. What would have made you keep it? <span style="font-weight:400;color:#64748b">(pick any)</span></h2><div id="wants"></div>
+<h2>3. Anything else you want to tell us? <span style="font-weight:400;color:#64748b">(optional)</span></h2><textarea id="text" maxlength="500" placeholder="Write here if you like"></textarea>
+<input class="hp" id="hp" tabindex="-1" autocomplete="off">
+<button id="send" disabled>Send feedback</button><div class="hint">Anonymous: we only receive your answers, the version and your country. No name, email or browsing data.</div></div>
+<div class="card" id="done"><h1>Thank you</h1><p class="sub">Your answer was sent. We read every one.</p></div></div>
+<script>
+const NAMES={"kkhnggiamacckgpdkmeecjclididdloi":"EyeRest","jjhagjfpflmoloejdpcchceacgofaahl":"WhatStack","mnfnhlcjckpjgeobdegnicpnppmedhpo":"Cyber-Bricks","kokmabaljlemmbgicdffcladnbmkkpnl":"ChromaPro","giflafbkeahbjpoenblgifmneopecmhn":"BrowseX","fnmebjcohbkibogienjfhfmnlpcfkbdb":"SnapMark","hnjcjcghfnjfonceacdfpfhcjadffdhe":"Dark Mode for Chrome","ndjmcmejbfehgknkcbkfongfdhobhidn":"Nudge","mnbdkjcfgfelpmkbjhdgjmlcjjmpheef":"Best Custom Cursors"}, q=new URLSearchParams(location.search), E=q.get('e')||'', V=q.get('v')||'', I=q.get('i')||'';
+const REASONS=[['not_working',"It didn't work as I expected"],['missing_feature','It was missing a feature I need'],['better_alternative','I found something better'],['annoying','Too many popups or notifications'],['slow','It slowed down my browser'],['no_need','I no longer need it'],['other','Something else']];
+const WANTS=[['simpler','Simpler to use'],['feature',"A feature it doesn't have"],['reliable','More reliable'],['design','A nicer look'],['privacy','Fewer permissions'],['nothing',"Nothing, it wasn't for me"]];
+if(NAMES[E])document.getElementById('title').textContent='Sorry to see '+NAMES[E]+' go';
+const mk=(id,type,name,list)=>document.getElementById(id).innerHTML=list.map(([v,l])=>'<label class="opt"><input type="'+type+'" name="'+name+'" value="'+v+'"><span>'+l+'</span></label>').join('');
+mk('reasons','radio','r',REASONS);mk('wants','checkbox','k',WANTS);
+const send=document.getElementById('send');document.getElementById('reasons').addEventListener('change',()=>send.disabled=false);
+const post=b=>fetch('/api/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({e:E,v:V,i:I},b)),keepalive:true});
+post({ping:1}).catch(()=>{});   // counts the uninstall itself, even if no answer is sent
+send.onclick=async()=>{send.disabled=true;const r=(document.querySelector('input[name=r]:checked')||{}).value;if(!r)return;
+ const k=[...document.querySelectorAll('input[name=k]:checked')].map(x=>x.value);
+ try{await post({r,k,t:document.getElementById('text').value,hp:document.getElementById('hp').value})}catch(e){}
+ document.getElementById('form').style.display='none';document.getElementById('done').style.display='block'};
+</script></body></html>
