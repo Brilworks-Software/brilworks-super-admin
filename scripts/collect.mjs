@@ -42,12 +42,48 @@ async function one(a, retry = true) {
 }
 const results = new Array(apps.length); let next = 0;
 await Promise.all(Array.from({length:8}, async()=>{ while (next < apps.length) { const i = next++; results[i] = await one(apps[i]); } }));
+
+// ---------- Supabase-backed apps (e.g. TRUSSQUANT): same output shape as the Firebase apps ----------
+// Config (git-ignored): supabase-apps.json  [{ id, name, ref, urlVar, keyVar, packageIds:[...] }]
+// Secrets (git-ignored): .env.supabase       e.g. SUPABASE_TRUSSQUANT_URL=...  SUPABASE_TRUSSQUANT_KEY=<service role key>
+const sbEnv = {};
+try { for (const l of fs.readFileSync('.env.supabase','utf8').split('\n')) { const i = l.indexOf('='); if (i > 0 && !l.startsWith('#')) sbEnv[l.slice(0,i).trim()] = l.slice(i+1).trim().replace(/^"|"$/g,''); } } catch {}
+const sbApps = read('supabase-apps.json') || [];
+const sbIds = {};
+for (const s of sbApps) {
+  const r = { id:s.id, name:s.name, firebase:s.ref, source:'supabase', discovered:false };
+  try {
+    const url = sbEnv[s.urlVar], key = sbEnv[s.keyVar];
+    if (!url || !key || key.length < 80 || /your|placeholder|paste|xxx/i.test(key)) throw new Error('Supabase service-role key not set. Paste it into .env.supabase as ' + s.keyVar);
+    const all = [];
+    for (let page = 1; ; page++) {
+      const resp = await fetch(`${url}/auth/v1/admin/users?page=${page}&per_page=1000`, { headers:{ apikey:key, Authorization:'Bearer '+key }, signal: AbortSignal.timeout(60000) });
+      if (!resp.ok) throw new Error('Supabase says ' + resp.status + ' ' + ((await resp.text()).slice(0,80)));
+      const j = await resp.json(); const u = j.users || []; all.push(...u); if (u.length < 1000) break;
+    }
+    const ts = x => x ? Date.parse(x) : 0;
+    const slim = all.map(u => { const role = [u.app_metadata?.role, u.user_metadata?.role].find(x => typeof x === 'string') || null;
+      const p = u.app_metadata?.provider || (u.identities?.[0]?.provider) || 'email';
+      return { uid:u.id, email:u.email||null, name:u.user_metadata?.full_name||u.user_metadata?.name||null, provider:p, created:ts(u.created_at)||null,
+        lastSeen:Math.max(ts(u.last_sign_in_at), ts(u.created_at))||null, verified:!!u.email_confirmed_at, disabled:ts(u.banned_until) > now,
+        claims: role ? { role } : null, role, admin: !!role && /^(admin|super.?admin|owner|manager|root)$/i.test(role) }; });
+    fs.mkdirSync('data/users',{recursive:true}); fs.writeFileSync(`data/users/${s.ref}.json`, JSON.stringify(slim));
+    const prov = {}; slim.forEach(x => prov[x.provider] = (prov[x.provider]||0)+1);
+    const daily = {}; slim.forEach(x => { if (x.created && now-x.created < 30*DAY) daily[day(x.created)] = (daily[day(x.created)]||0)+1; });
+    const days = []; for (let i=29;i>=0;i--) { const k = day(now-i*DAY); days.push([k, daily[k]||0]); }
+    const since = d => slim.filter(x=>x.created>now-d*DAY).length, active = d => slim.filter(x=>x.lastSeen>now-d*DAY).length;
+    Object.assign(r, { ok:true, admins:slim.filter(x=>x.admin).length, total:slim.length, new1:since(1), new7:since(7), new30:since(30),
+      active1:active(1), active7:active(7), active30:active(30), providers:prov, daily:days, disabled:slim.filter(x=>x.disabled).length });
+  } catch (e) { r.ok = false; r.error = String(e.message).slice(0,160); }
+  results.push(r);
+  if (s.packageIds?.length) sbIds[s.ref] = s.packageIds.map(id => ({ platform:'ANDROID', id, name:s.name }));
+}
 const out = { generatedAt: new Date(now).toISOString(), apps: results };
 out.stores = read('data/stores.json');
 out.links = read('links.json') || {};
 out.adminLinks = read('admin-links.json') || {};
 out.playDev = (read('config.json') || {}).playDeveloperId || null;
-out.fbApps = read('data/firebase-apps.json') || {};
+out.fbApps = { ...(read('data/firebase-apps.json') || {}), ...sbIds };
 const snap = f => { try { return { data: JSON.parse(fs.readFileSync(f,'utf8')), at: fs.statSync(f).mtime.toISOString() }; } catch { return null; } };
 out.snapshots = { play: snap('data/store-play.json'), ios: snap('data/store-asc.json') };
 fs.writeFileSync('data/summary.json.tmp', JSON.stringify(out,null,1)); fs.renameSync('data/summary.json.tmp','data/summary.json');

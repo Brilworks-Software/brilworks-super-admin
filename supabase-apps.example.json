@@ -1,0 +1,3 @@
+[
+  { "id": "myapp", "name": "My App (store listing name)", "ref": "your-supabase-project-ref", "urlVar": "SUPABASE_MYAPP_URL", "keyVar": "SUPABASE_MYAPP_KEY", "packageIds": ["com.example.myapp"] }
+]
