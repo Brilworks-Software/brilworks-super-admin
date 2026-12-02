@@ -21,6 +21,7 @@ const linked = new Set(Object.keys(S.links || {}));
 const projects = S.apps.filter(a => a.ok && !a.noAuth && a.total > 0 &&
   (linked.has(a.firebase) || (S.fbApps?.[a.firebase] || []).some(x => storeIds.has(x.id)))).map(a => a.firebase);
 
+S.publishedProjects = projects;   // the cloud refresh keeps these user lists up to date
 const up = (name, data) => put(name, JSON.stringify(data), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json', cacheControlMaxAge: 60 });
 let bytes = 0;
 for (const p of projects) { const d = read(`data/users/${p}.json`); if (!d) continue; await up(`users/${p}.json`, d); bytes += JSON.stringify(d).length; }
