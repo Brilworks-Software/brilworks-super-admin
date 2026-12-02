@@ -3,6 +3,7 @@
 // Needs the "storage" permission in manifest.json. Paste into the background service worker (or any script that runs at least once a day).
 const BW = { id: 'jjhagjfpflmoloejdpcchceacgofaahl', url: 'https://brilworks-super-admin.vercel.app/api/collect' };
 async function bwTrack(...events) {            // bwTrack() on startup; bwTrack('scan') or bwTrack('export_pdf') for features
+  events = events.filter(e => typeof e === 'string');
   try {
     const s = await chrome.storage.local.get(['bw_iid', 'bw_day']);
     const iid = s.bw_iid || crypto.randomUUID(), today = new Date().toISOString().slice(0, 10), opened = s.bw_day !== today;
