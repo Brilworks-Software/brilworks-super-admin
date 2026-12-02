@@ -11,6 +11,11 @@
     "refresh": "node scripts/collect.mjs && node scripts/publish.mjs",
     "alerts": "node scripts/alerts.mjs"
   },
-  "dependencies": { "@vercel/blob": "^2.0.0" },
-  "engines": { "node": ">=20" }
+  "dependencies": {
+    "@vercel/blob": "^2.0.0",
+    "@vercel/oidc": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

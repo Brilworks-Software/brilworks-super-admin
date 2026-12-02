@@ -4,6 +4,7 @@ import { put } from '@vercel/blob';
 import { E, readData } from './_lib.mjs';
 import { listing } from './_extensions.mjs';
 import { whatstackAnalytics } from './_whatstack.mjs';
+import { playInstalls } from './_play.mjs';
 
 const DAY = 86400000;
 const day = t => new Date(t + 330 * 60000).toISOString().slice(0, 10); // IST, same as the Mac collector
@@ -100,6 +101,12 @@ export async function alertCheck(S, { dryRun = false } = {}) {
       }
     }
   }
+  // Play downloads: same 20-a-day rule, using the store's own daily installs
+  for (const [pkg, v] of Object.entries(S.playStats?.apps || {})) {
+    const key = 'play:' + pkg + '|' + v.date, prev = state[key] || 0, n = v.installs1;
+    const app = (S.snapshots?.play?.data || []).find(a => a.package === pkg);
+    if (n >= min && (prev === 0 || n >= prev * 2)) { lines.push(`${app?.title || pkg} (Google Play): ${n} downloads on ${v.date}`); next[key] = n; }
+  }
   const keep = new Date(Date.now() - 10 * DAY).toISOString().slice(0, 10);
   for (const k of Object.keys(next)) if (k.split('|')[1] < keep) delete next[k];
   if (!lines.length) return { sent: false, count: 0 };
@@ -141,6 +148,9 @@ export async function refreshAll({ only = null, dryRun = false, log = () => {} }
     catch (e) { extFailed++; x.checkError = String(e.message).slice(0, 80); }
   }));
   if (S.extensions) { S.extensions.asOf = new Date(now).toISOString().slice(0, 10); S.extensions.source = 'Chrome Web Store public listings, refreshed daily'; }
+  // Google Play installs (keyless, read-only); only when running on Vercel
+  try { if (!only && E('VERCEL')) { S.playStats = { fetchedAt: new Date(now).toISOString(), apps: await playInstalls() }; } }
+  catch (e) { S.playStats = { ...(S.playStats || {}), error: String(e.message).slice(0, 160), fetchedAt: S.playStats?.fetchedAt }; log('play failed', e.message); }
   // WhatStack: its own usage data (users, scans) from its Supabase project
   try { if (!only && E('WHATSTACK_URL') && E('WHATSTACK_KEY')) { S.extensionAnalytics = S.extensionAnalytics || {}; S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl = await whatstackAnalytics(E('WHATSTACK_URL'), E('WHATSTACK_KEY')); } }
   catch (e) { S.extensionAnalytics = S.extensionAnalytics || {}; log('whatstack failed', e.message); if (S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl) S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl.error = String(e.message).slice(0, 100); }
@@ -149,6 +159,7 @@ export async function refreshAll({ only = null, dryRun = false, log = () => {} }
   for (const a of S.apps) if (a.ok && !a.noAuth && typeof a.total === 'number') snap[a.firebase] = a.total;
   for (const x of (S.extensions?.items || [])) snap['ext:' + x.name] = x.users;
   const wa = S.extensionAnalytics?.jjhagjfpflmoloejdpcchceacgofaahl; if (wa) { snap['wa:whatstack-users'] = wa.users; snap['wa:whatstack-scans'] = wa.scans; }
+  for (const [p, v] of Object.entries(S.playStats?.apps || {})) snap['play:' + p] = v.totalUserInstalls;
   H[k] = snap; S.history = Object.fromEntries(Object.keys(H).sort().slice(-400).map(d => [d, H[d]]));
   const admins = []; for (const [p, l] of Object.entries(lists)) for (const x of l) if (x.admin) admins.push({ project: p, app: S.apps.find(a => a.firebase === p)?.name, ...x });
   if (!dryRun) {
