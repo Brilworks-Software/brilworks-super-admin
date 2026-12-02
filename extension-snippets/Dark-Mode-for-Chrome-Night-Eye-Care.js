@@ -6,6 +6,7 @@ async function bwTrack(...events) {            // bwTrack() on startup; bwTrack(
   try {
     const s = await chrome.storage.local.get(['bw_iid', 'bw_day']);
     const iid = s.bw_iid || crypto.randomUUID(), today = new Date().toISOString().slice(0, 10), opened = s.bw_day !== today;
+    if (!opened && !events.length) return;      // at most one report a day unless there is a feature event
     if (!s.bw_iid || opened) await chrome.storage.local.set({ bw_iid: iid, bw_day: today });
     await fetch(BW.url, { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
       body: JSON.stringify({ e: BW.id, i: iid, v: chrome.runtime.getManifest().version, o: opened ? 1 : 0, ev: events.slice(0, 10) }) });
