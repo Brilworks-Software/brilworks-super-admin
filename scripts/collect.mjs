@@ -88,6 +88,20 @@ out.playDev = (read('config.json') || {}).playDeveloperId || null;
 out.fbApps = { ...(read('data/firebase-apps.json') || {}), ...sbIds };
 const snap = f => { try { return { data: JSON.parse(fs.readFileSync(f,'utf8')), at: fs.statSync(f).mtime.toISOString() }; } catch { return null; } };
 out.snapshots = { play: snap('data/store-play.json'), ios: snap('data/store-asc.json') };
+
+// ---- daily history: one snapshot per day (re-running the same day overwrites it) ----
+{
+  const day = new Date(now).toISOString().slice(0, 10);
+  const H = read('data/history.json') || {};
+  const snap = {};
+  for (const a of results) if (a.ok && !a.noAuth && typeof a.total === 'number') snap[a.firebase] = a.total;
+  for (const x of (out.extensions?.items || [])) snap['ext:' + x.name] = x.users;
+  H[day] = snap;
+  const keep = Object.keys(H).sort().slice(-400);
+  const slimH = Object.fromEntries(keep.map(k => [k, H[k]]));
+  fs.writeFileSync('data/history.json', JSON.stringify(slimH));
+  out.history = slimH;
+}
 fs.writeFileSync('data/summary.json.tmp', JSON.stringify(out,null,1)); fs.renameSync('data/summary.json.tmp','data/summary.json');
 // Admin accounts across all projects (small file the Admins page reads)
 const admins = [];

@@ -119,6 +119,7 @@ function overview(){
  const hero=`<div class="hero"><b>Here's where things stand.</b><ul>
   <li><b>${n(rows.length)}</b> apps tracked: <b>${n(liveRows.length)}</b> live in the stores, <b>${n(rows.filter(r=>r.status[1]==='Not live yet').length)}</b> not live yet.</li>
   <li><b>${n(sum('total'))}</b> people have signed up across all apps${g?`; <b>${esc(g.name)}</b> gained <b>${n(g.fb.new7)}</b> this week`:''}.</li>
+  ${(()=>{const ds=histDays();if(ds.length<2)return `<li>${trackNote()}</li>`;const last=ds[ds.length-1],prev=ds[ds.length-2];let up=0,down=0;for(const k in D.history[last]){if(k.startsWith('ext:'))continue;const d=D.history[last][k]-(D.history[prev][k]??D.history[last][k]);if(d>0)up+=d;else down-=d}return `<li>Since ${prev}: <b style="color:#16a34a">+${n(up)}</b> new sign-ups and <b style="color:#dc2626">−${n(down)}</b> lost accounts across all projects.</li>`})()}
   ${D.extensions?`<li><b>${D.extensions.items.length}</b> Chrome extensions have <b>${n(D.extensions.items.reduce((s,x)=>s+x.users,0))}</b> users. <a href="#" onclick="go('extensions');return false" style="color:var(--acc)">See extensions →</a></li>`:''}
   <li>${att.length?`<b>${att.length}</b> app${att.length>1?'s':''} need${att.length>1?'':'s'} attention${bad.length?` (<b>${bad.length}</b> serious: ${bad.slice(0,3).map(r=>esc(r.name)).join(', ')}${bad.length>3?'…':''})`:''}. <a href="#" onclick="go('attention');return false" style="color:var(--acc)">See what to do →</a>`:'Nothing needs attention right now.'}</li></ul></div>`;
  return `${helpBanner()}${hero}
@@ -232,14 +233,22 @@ function projectsPage(){const t=$('#q').value.trim().toLowerCase();
  const ok=x=>(!t||(x.f.name+' '+x.f.firebase+' '+(x.tag.client||'')).toLowerCase().includes(t))&&(PF==='all'||(PF==='client'&&(x.tag.tags||[]).includes('client'))||(PF==='dev'&&x.dev)||(PF==='users'&&x.f.total>0)||(PF==='noauth'&&x.f.noAuth));
  const C=[['all','All'],['client','Client'],['dev','Dev and test'],['users','Has users'],['noauth','Sign-in off']];
  const shown=list.filter(ok).sort((a,b)=>(b.f.total||0)-(a.f.total||0));
- return `<div class="hint" style="margin-bottom:12px">Every Firebase and Supabase project, development ones included. Tags come from <code>tags.json</code>.</div>
+ return `<div class="hint" style="margin-bottom:12px">Every Firebase and Supabase project, development ones included. Tags come from <code>tags.json</code>. ${trackNote()}</div>
  <div class="chips">${C.map(([k,l])=>`<span class="chip ${PF===k?'on':''}" onclick="PF='${k}';render()">${l} <small>${list.filter(x=>{const o=PF;PF=k;const v=ok(x);PF=o;return v}).length}</small></span>`).join('')}</div>
- <div class="card" style="padding:0;overflow:auto;max-height:calc(100vh - 230px)"><table><tr><th>Project</th><th>Tags</th><th>Linked app</th><th class="num">Users</th><th class="num">New this week</th><th class="num">Active this week</th><th class="num">Admins</th></tr>
+ <div class="card" style="padding:0;overflow:auto;max-height:calc(100vh - 230px)"><table><tr><th>Project</th><th>Tags</th><th>Linked app</th><th class="num">Users</th><th class="num">Change vs yesterday</th><th class="num">Change vs 7 days</th><th class="num">Active this week</th><th class="num">Admins</th></tr>
  ${shown.map(x=>`<tr class="r" ${x.r?`onclick="openApp(${x.r.i})"`:''}><td><b>${esc(x.f.name)}</b><div class="hint">${esc(x.f.firebase)} · ${x.f.source==='supabase'?'Supabase':'Firebase'}</div></td>
  <td>${(x.tag.tags||[]).includes('client')?`<span class="pill warn" title="Client project${x.tag.client?': '+esc(x.tag.client):''}">Client${x.tag.client?': '+esc(x.tag.client):''}</span> `:''}${x.dev?'<span class="pill mute">Dev</span>':''}</td>
  <td>${x.r?esc(x.r.name):'<span class="hint">no store app</span>'}</td>
- <td class="num">${!x.f.ok?'<span class="hint" title="'+esc(x.f.error||'')+'">error</span>':x.f.noAuth?'<span class="hint">sign-in off</span>':n(x.f.total)}</td><td class="num">${x.f.ok&&!x.f.noAuth?n(x.f.new7):'–'}</td><td class="num">${x.f.ok&&!x.f.noAuth?n(x.f.active7):'–'}</td><td class="num">${x.f.ok&&!x.f.noAuth?n(x.f.admins):'–'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No projects match.</td></tr>'}</table></div>`}
+ <td class="num">${!x.f.ok?'<span class="hint" title="'+esc(x.f.error||'')+'">error</span>':x.f.noAuth?'<span class="hint">sign-in off</span>':n(x.f.total)}</td><td class="num">${x.f.ok&&!x.f.noAuth?dTxt(delta(x.f.firebase,1)):'–'}</td><td class="num">${x.f.ok&&!x.f.noAuth?dTxt(delta(x.f.firebase,7)):'–'}</td><td class="num">${x.f.ok&&!x.f.noAuth?n(x.f.active7):'–'}</td><td class="num">${x.f.ok&&!x.f.noAuth?n(x.f.admins):'–'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No projects match.</td></tr>'}</table></div>`}
 
+
+/* ---------- daily history: change helpers ---------- */
+function histDays(){return Object.keys(D.history||{}).sort()}
+function delta(key,back){const ds=histDays();if(ds.length<2)return null;const last=ds[ds.length-1],cur=D.history[last][key];
+ const target=new Date(new Date(last)-back*864e5).toISOString().slice(0,10);const prev=[...ds].reverse().find(d=>d<=target&&d<last);
+ if(!prev||cur==null||D.history[prev][key]==null)return null;return cur-D.history[prev][key]}
+function dTxt(v){return v==null?'<span class="hint">no data yet</span>':v===0?'<span class="hint">no change</span>':`<b style="color:${v>0?'var(--ok,#16a34a)':'var(--bad,#dc2626)'}">${v>0?'+':'−'}${n(Math.abs(v))}</b>`}
+function trackNote(){const ds=histDays();return ds.length<2?`Tracking started ${ds[0]||'today'}. Changes appear after the next daily update.`:`History since ${ds[0]}, ${ds.length} daily snapshots.`}
 /* ---------- Chrome extensions ---------- */
 let EX={k:'users',dir:-1};
 function extensionsPage(){const X=D.extensions;if(!X)return '<div class="card empty">No extension data yet.</div>';
@@ -248,10 +257,10 @@ function extensionsPage(){const X=D.extensions;if(!X)return '<div class="card em
  const days=d=>Math.round((Date.now()-new Date(d))/864e5),th=(k,l,c)=>`<th class="${c||''}" onclick="EX.dir=EX.k==='${k}'?-EX.dir:-1;EX.k='${k}';render()">${l}${EX.k===k?(EX.dir>0?' ▲':' ▼'):''}</th>`;
  const q=$('#q').value.trim().toLowerCase(),list=it.filter(x=>!q||x.name.toLowerCase().includes(q));
  return `<div class="grid kpis">${stat('Extensions',n(X.items.length),'published on the Chrome Web Store · limit '+esc(X.limit||''))}${stat('Total users',n(total),'across all extensions')}${stat('Average rating',avg,rated.length+' of '+X.items.length+' have a rating')}${stat('Not updated in 90+ days',n(X.items.filter(x=>days(x.updated)>90).length),'may need a new release')}</div>
- <div class="card" style="padding:0;overflow:auto"><table><tr>${th('name','Extension')}${th('users','Users','num')}${th('rating','Rating','num')}<th>Status</th>${th('updated','Last updated')}${th('created','Created')}<th>Data</th></tr>
- ${list.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="hint">Version ${esc(x.version)}</div></td><td class="num">${n(x.users)}</td><td class="num">${x.rating!=null?x.rating.toFixed(1):'<span class="hint">no rating</span>'}</td><td><span class="pill ok">${esc(x.status)}</span></td>
+ <div class="card" style="padding:0;overflow:auto"><table><tr>${th('name','Extension')}${th('users','Users','num')}${th('rating','Rating','num')}<th class="num">Change vs 7 days</th><th>Status</th>${th('updated','Last updated')}${th('created','Created')}<th>Data</th></tr>
+ ${list.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="hint">Version ${esc(x.version)}</div></td><td class="num">${n(x.users)}</td><td class="num">${x.rating!=null?x.rating.toFixed(1):'<span class="hint">no rating</span>'}</td><td class="num">${dTxt(delta('ext:'+x.name,7))}</td><td><span class="pill ok">${esc(x.status)}</span></td>
  <td>${when(x.updated)}${days(x.updated)>90?` <span class="pill warn" title="${days(x.updated)} days ago">${days(x.updated)}d</span>`:''}</td><td>${when(x.created)}</td>
- <td>${x.backend?`<span class="pill mute" title="${esc(x.backend.note||'')}">${esc(x.backend.type)}</span>`:'<span class="hint">none linked</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No extensions match.</td></tr>'}</table></div>
+ <td>${x.backend?`<span class="pill mute" title="${esc(x.backend.note||'')}">${esc(x.backend.type)}</span>`:'<span class="hint">none linked</span>'}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">No extensions match.</td></tr>'}</table></div>
  <div class="hint" style="margin-top:10px">Source: ${esc(X.source)}, as of ${esc(X.asOf)}. The store does not expose these numbers to the dashboard automatically yet, see Data sources.</div>`}
 /* ---------- help + plumbing ---------- */
 function helpBanner(){return localStorage.sa_help?'':`<div class="help"><div><b>New here? Three things to know.</b><ul><li><b>Home</b> is the summary. <b>All apps</b> is the full list: click any app for details. <b>Needs attention</b> says what is wrong and what to do.</li><li>User numbers come live from Firebase. Store info (versions, status) is a snapshot, see <b>Data sources</b>.</li><li>Press <b>/</b> anywhere to search. Press <b>Esc</b> to close the details panel.</li></ul></div><button class="ghost" onclick="localStorage.sa_help=1;render()">Got it</button></div>`}
