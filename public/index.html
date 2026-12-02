@@ -6,6 +6,7 @@ html[data-theme=dark]{--bg:#0d1015;--card:#161a21;--ink:#e8eaed;--mut:#9aa4b2;--
 @media(prefers-color-scheme:dark){html[data-theme=system]{--bg:#0d1015;--card:#161a21;--ink:#e8eaed;--mut:#9aa4b2;--line:#262c36;--acc:#7aa7ff;--accbg:#1b2a47;--ok:#4ade80;--okbg:#10291b;--warn:#fbbf24;--warnbg:#33260c;--bad:#f87171;--badbg:#3a1614;--side:#080b10;--sideink:#c9d1de;--sidehov:#1a2230;--sideact:#243049;--sideactink:#fff;--sidemut:#7d8798;--sidebd:#1b212b;--nbg:#2b3547;color-scheme:dark}}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;font:14px/1.5 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);display:flex}
 aside{width:228px;background:var(--side);color:var(--sideink);padding:18px 12px;display:flex;flex-direction:column;gap:3px;flex-shrink:0;border-right:1px solid var(--sidebd)}
+aside .logo img{height:26px;width:auto;display:block;margin:2px 0 6px}.lg-w{display:none!important}html[data-theme=dark] .lg-d{display:none!important}html[data-theme=dark] .lg-w{display:block!important}@media(prefers-color-scheme:dark){html[data-theme=system] .lg-d{display:none!important}html[data-theme=system] .lg-w{display:block!important}}@media(max-width:1000px){aside .logo img{display:none!important}}
 aside .logo{font-weight:700;color:var(--ink);font-size:15px;padding:4px 10px 16px}aside .logo small{display:block;font-weight:400;color:var(--sidemut);font-size:11px}
 aside a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:8px;color:inherit;cursor:pointer}aside a:hover{background:var(--sidehov)}aside a.on{background:var(--sideact);color:var(--sideactink);font-weight:600}
 aside .t{display:flex;align-items:center;gap:10px}
@@ -44,7 +45,7 @@ a.btn{display:inline-block;color:var(--acc);border:1px solid var(--line);border-
 code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
 </style></head><body>
 <aside>
- <div class="logo">Brilworks<small>Super Admin</small></div>
+ <div class="logo"><img class="lg-d" src="/brilworks-dark.png" alt="Brilworks"><img class="lg-w" src="/brilworks-white.svg" alt="Brilworks"><small>Super Admin</small></div>
  <a data-p="overview"><span class="t"><i data-ic="home"></i><span>Home</span></span></a>
  <a data-p="apps"><span class="t"><i data-ic="apps"></i><span>All apps</span></span><span class="n" id="nApps"></span></a>
  <a data-p="attention"><span class="t"><i data-ic="alert"></i><span>Needs attention</span></span><span class="n bad" id="nAtt"></span></a>
