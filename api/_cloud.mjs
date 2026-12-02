@@ -74,6 +74,41 @@ function statsFrom(slim, now) {
 
 const up = (name, data) => put(name, JSON.stringify(data), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json', cacheControlMaxAge: 60 });
 
+
+/* ---------- Google Chat alert: any app with N or more new sign-ups in a day ---------- */
+const devName = /[\s_-]*(dev|development|test|testing|staging|stage|qa)$/i;
+async function sendChat(text) {
+  const hook = E('GCHAT_WEBHOOK');
+  if (!hook) return false;
+  const r = await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error('Google Chat said ' + r.status);
+  return true;
+}
+export async function alertCheck(S, { dryRun = false } = {}) {
+  const min = Number(E('ALERT_MIN_DAILY') || 20);
+  const state = (await readData('alerts-state.json', 0)) || {};   // { "<project>|<date>": lastAlertedCount }
+  const lines = [], next = { ...state };
+  for (const a of S.apps) {
+    if (!a.ok || a.noAuth || !Array.isArray(a.daily) || devName.test(a.name || '') || devName.test(a.firebase)) continue;
+    for (const [d, n] of a.daily.slice(-2)) {            // yesterday and today (IST), so a daily run still catches yesterday
+      const level = n, prev = state[a.firebase + '|' + d] || 0, key = a.firebase + '|' + d;
+      if (n >= min && (prev === 0 || n >= prev * 2)) {   // first time it passes the limit, then again only if it doubles
+        lines.push(`${a.name}: ${n} new sign-ups on ${d}` + (S.tags?.[a.firebase]?.tags?.includes('client') ? ' (client project)' : '') + ` — ${a.total.toLocaleString('en-US')} users in total`);
+        next[key] = level;
+      }
+    }
+  }
+  const keep = new Date(Date.now() - 10 * DAY).toISOString().slice(0, 10);
+  for (const k of Object.keys(next)) if (k.split('|')[1] < keep) delete next[k];
+  if (!lines.length) return { sent: false, count: 0 };
+  const text = `*Sign-up alert: ${min}+ in a day*\n` + lines.map(l => '• ' + l).join('\n') + `\nOpen the dashboard: https://brilworks-super-admin.vercel.app`;
+  if (dryRun) return { sent: false, count: lines.length, preview: text };
+  const sent = await sendChat(text);
+  if (sent) await up('alerts-state.json', next);     // only remember it once Google Chat accepted the message
+  return { sent, count: lines.length, note: sent ? undefined : 'GCHAT_WEBHOOK is not set, nothing sent' };
+}
+export async function chatTest() { return sendChat('Super Admin dashboard: Google Chat connection works. You will get a message here when an app has 20 or more new sign-ups in a day.'); }
+
 /** Re-reads every project, updates stats + users + admins + daily history in the live data store. `only` limits to some project ids (for tests). */
 export async function refreshAll({ only = null, dryRun = false, log = () => {} } = {}) {
   const S = await readData('summary.json', 0);
@@ -108,5 +143,6 @@ export async function refreshAll({ only = null, dryRun = false, log = () => {} }
     if (!only) { await up('admins.json', admins); }
     await up('summary.json', S);
   }
-  return { projects: apps.length, failed, usersLists: Object.keys(lists).length, admins: admins.length, totals: Object.fromEntries(apps.slice(0, 5).map(a => [a.firebase, a.total])) };
+  let alerts = null; try { alerts = await alertCheck(S, { dryRun }); } catch (e) { alerts = { error: String(e.message).slice(0, 120) }; }
+  return { alerts, projects: apps.length, failed, usersLists: Object.keys(lists).length, admins: admins.length, totals: Object.fromEntries(apps.slice(0, 5).map(a => [a.firebase, a.total])) };
 }
