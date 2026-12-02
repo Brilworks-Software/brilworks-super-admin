@@ -157,7 +157,11 @@ export async function refreshAll({ only = null, dryRun = false, log = () => {} }
   // Chrome extensions: refresh users / rating / version / last updated from the public store listing
   let extFailed = 0;
   await Promise.all((S.extensions?.items || []).filter(x => x.id && (!only)).map(async x => {
-    try { const l = await listing(x.id); x.users = l.users; if (l.rating != null) x.rating = l.rating; if (l.version) x.version = l.version; if (l.updated) x.updated = l.updated; x.checkedAt = S.generatedAt = new Date(now).toISOString(); }
+    try {
+      let l = await listing(x.id);
+      for (let t = 0; t < 3 && !l.users; t++) { await new Promise(r => setTimeout(r, 1200)); try { const l2 = await listing(x.id); if (l2.users) l = l2; } catch {} }   // the page sometimes arrives without the count
+      if (l.users || !x.users) { x.users = l.users; delete x.usersStale; } else x.usersStale = true;                                           // never replace a known count with 0
+      if (l.rating != null) x.rating = l.rating; if (l.version) x.version = l.version; if (l.updated) x.updated = l.updated; x.checkedAt = S.generatedAt = new Date(now).toISOString(); }
     catch (e) { extFailed++; x.checkError = String(e.message).slice(0, 80); }
   }));
   if (S.extensions) { S.extensions.asOf = new Date(now).toISOString().slice(0, 10); S.extensions.source = 'Chrome Web Store public listings, refreshed daily'; }
