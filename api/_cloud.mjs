@@ -5,6 +5,7 @@ import { E, readData } from './_lib.mjs';
 import { listing } from './_extensions.mjs';
 import { whatstackAnalytics } from './_whatstack.mjs';
 import { extensionStoreStats } from './_analytics.mjs';
+import { allowedExtensions, summarise } from './_usage.mjs';
 import { playInstalls } from './_play.mjs';
 import { appStoreDownloads } from './_asc.mjs';
 
@@ -169,6 +170,9 @@ export async function refreshAll({ only = null, dryRun = false, log = () => {} }
   // Chrome Web Store listing analytics (views, installs, countries, sources)
   try { if (!only && E('GA_REFRESH_TOKEN')) { S.extensionStore = { fetchedAt: new Date(now).toISOString(), items: await extensionStoreStats() }; } }
   catch (e) { S.extensionStore = { ...(S.extensionStore || {}), error: String(e.message).slice(0, 140) }; log('store analytics failed', e.message); }
+  // In-extension usage reported by the extensions themselves (anonymous counters in Firestore)
+  try { if (!only && E('VERCEL') && allowedExtensions().size) { const items = {}; for (const id of allowedExtensions()) { try { items[id] = await summarise(id); } catch (e) { items[id] = { error: String(e.message).slice(0, 100) }; } } S.extensionUsage = { fetchedAt: new Date(now).toISOString(), items }; } }
+  catch (e) { S.extensionUsage = { ...(S.extensionUsage || {}), error: String(e.message).slice(0, 140) }; log('usage failed', e.message); }
   // WhatStack: its own usage data (users, scans) from its Supabase project
   try { if (!only && E('WHATSTACK_URL') && E('WHATSTACK_KEY')) { S.extensionAnalytics = S.extensionAnalytics || {}; S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl = await whatstackAnalytics(E('WHATSTACK_URL'), E('WHATSTACK_KEY')); } }
   catch (e) { S.extensionAnalytics = S.extensionAnalytics || {}; log('whatstack failed', e.message); if (S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl) S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl.error = String(e.message).slice(0, 100); }

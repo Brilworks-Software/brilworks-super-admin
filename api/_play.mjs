@@ -6,7 +6,7 @@ const POOL = 'vercel-pool', PROVIDER = 'vercel-oidc';
 const PROJECT_NUM = () => E('GCP_PROJECT_NUMBER'), SA = () => E('PLAY_SA_EMAIL'), BUCKET = () => E('PLAY_BUCKET');
 const DAY = 86400000;
 
-async function googleToken(scope) {
+export async function googleToken(scope) {
   const oidc = await getVercelOidcToken();
   const sts = await (await fetch('https://sts.googleapis.com/v1/token', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
     grantType: 'urn:ietf:params:oauth:grant-type:token-exchange', requestedTokenType: 'urn:ietf:params:oauth:token-type:access_token', scope: 'https://www.googleapis.com/auth/cloud-platform',
