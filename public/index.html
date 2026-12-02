@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Super Admin · All Apps</title>
+<script>document.documentElement.dataset.theme=localStorage.sa_theme||'light'</script>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#12151a;--mut:#5b6678;--line:#e4e7ec;--acc:#2563eb;--accbg:#e8efff;--ok:#15803d;--okbg:#e7f6ec;--warn:#b45309;--warnbg:#fff3df;--bad:#b42318;--badbg:#fdeceb;--side:#fff;--sideink:#475467;--sidehov:#f2f4f7;--sideact:#e8efff;--sideactink:#1d4ed8;--sidemut:#98a2b3;--sidebd:#e4e7ec;--nbg:#eef0f4}
+html[data-theme=dark]{--bg:#0d1015;--card:#161a21;--ink:#e8eaed;--mut:#9aa4b2;--line:#262c36;--acc:#7aa7ff;--accbg:#1b2a47;--ok:#4ade80;--okbg:#10291b;--warn:#fbbf24;--warnbg:#33260c;--bad:#f87171;--badbg:#3a1614;--side:#080b10;--sideink:#c9d1de;--sidehov:#1a2230;--sideact:#243049;--sideactink:#fff;--sidemut:#7d8798;--sidebd:#1b212b;--nbg:#2b3547;color-scheme:dark}
+@media(prefers-color-scheme:dark){html[data-theme=system]{--bg:#0d1015;--card:#161a21;--ink:#e8eaed;--mut:#9aa4b2;--line:#262c36;--acc:#7aa7ff;--accbg:#1b2a47;--ok:#4ade80;--okbg:#10291b;--warn:#fbbf24;--warnbg:#33260c;--bad:#f87171;--badbg:#3a1614;--side:#080b10;--sideink:#c9d1de;--sidehov:#1a2230;--sideact:#243049;--sideactink:#fff;--sidemut:#7d8798;--sidebd:#1b212b;--nbg:#2b3547;color-scheme:dark}}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:14px/1.5 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);display:flex}
+aside{width:228px;background:var(--side);color:var(--sideink);padding:18px 12px;display:flex;flex-direction:column;gap:3px;flex-shrink:0;border-right:1px solid var(--sidebd)}
+aside .logo{font-weight:700;color:var(--ink);font-size:15px;padding:4px 10px 16px}aside .logo small{display:block;font-weight:400;color:var(--sidemut);font-size:11px}
+aside a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:8px;color:inherit;cursor:pointer}aside a:hover{background:var(--sidehov)}aside a.on{background:var(--sideact);color:var(--sideactink);font-weight:600}
+aside .t{display:flex;align-items:center;gap:10px}
+aside .n{font-size:11px;background:var(--nbg);border-radius:99px;padding:1px 7px;color:var(--sideink)}aside .n.bad{background:#b42318;color:#fff}
+aside .foot{margin-top:auto;font-size:12px;padding:8px 0 0;color:var(--sidemut);display:grid;gap:8px}
+aside button.ghost{color:var(--sideink);border-color:var(--sidebd);display:flex;align-items:center;justify-content:center;gap:8px}
+.seg{display:flex;border:1px solid var(--sidebd);border-radius:8px;overflow:hidden}.seg button{flex:1;background:transparent;color:var(--sidemut);border:0;border-radius:0;padding:7px;display:grid;place-items:center}.seg button.on{background:var(--sideact);color:var(--sideactink)}
+.ic{vertical-align:-3px;flex-shrink:0}h3 .ic{margin-right:6px;color:var(--mut)}button .ic{margin-right:6px}button.ghost.sm .ic{margin:0}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.top .tt{flex:1;min-width:200px}.top h1{font-size:18px;margin:0}.top .sub{font-size:12px;color:var(--mut)}
+.page{padding:24px;overflow:auto;flex:1}
+button{font:inherit;font-size:13px;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px 13px;cursor:pointer}button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:wait}
+aside button.ghost{color:var(--sideink);border-color:#2b3547}
+input[type=search]{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;width:290px;max-width:100%}
+.grid{display:grid;gap:12px}.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.card h3{margin:0 0 10px;font-size:14px}
+.k{color:var(--mut);font-size:12px}.v{font-size:27px;font-weight:650;letter-spacing:-.02em;line-height:1.2}.hint{font-size:12px;color:var(--mut)}
+.two{grid-template-columns:3fr 2fr}@media(max-width:1000px){.two{grid-template-columns:1fr}aside{width:64px}aside .logo small,aside .t span,aside .n,aside button.ghost span{display:none}}
+.hero{background:var(--accbg);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px;font-size:15px}.hero b{font-weight:650}.hero ul{margin:8px 0 0;padding-left:18px}.hero li{margin:3px 0}
+.help{background:var(--warnbg);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:18px;display:flex;gap:14px;align-items:flex-start}.help div{flex:1}.help ul{margin:6px 0 0;padding-left:18px}
+table{border-collapse:collapse;width:100%}th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none;position:sticky;top:0;background:var(--card);z-index:1}
+th:hover{color:var(--ink)}td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}tr.r{cursor:pointer}tr.r:hover td{background:var(--accbg)}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;white-space:nowrap}.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}.mute{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;align-items:center}.chip{padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer;font-size:13px}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}.chip small{opacity:.75}
+.bar{display:flex;align-items:flex-end;gap:2px;height:84px}.bar i{flex:1;background:var(--acc);opacity:.8;border-radius:2px 2px 0 0;min-height:2px}.bar i:hover{opacity:1}
+.hb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:3px 0 10px}.hb b{display:block;height:100%;background:var(--acc)}
+.item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}.item:last-child{border:0}.item .m{flex:1;min-width:0}.item.click{cursor:pointer}.item.click:hover{background:var(--accbg)}
+.sev{width:4px;align-self:stretch;border-radius:2px;flex-shrink:0}.sev.bad{background:var(--bad)}.sev.warn{background:var(--warn)}
+.todo{font-size:13px;color:var(--mut);margin-top:3px}
+.drawer{position:fixed;top:0;right:0;width:min(580px,100vw);height:100vh;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 30px #0003;transform:translateX(105%);transition:transform .2s;overflow:auto;z-index:5}
+.drawer.open{transform:none}.drawer .hd{position:sticky;top:0;background:var(--card);padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;z-index:2}.drawer .bd{padding:18px;display:grid;gap:12px}
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.dl .v{font-size:21px}.dl2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+a.btn{display:inline-block;color:var(--acc);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:13px;text-decoration:none;margin:3px 6px 3px 0;background:var(--card)}a.btn:hover{background:var(--accbg)}
+.empty{padding:30px;text-align:center;color:var(--mut)}.step{display:flex;gap:10px;margin:9px 0}.step b{flex:0 0 22px;height:22px;border-radius:50%;background:var(--accbg);color:var(--acc);display:grid;place-items:center;font-size:12px}
+code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
+</style></head><body>
+<aside>
+ <div class="logo">Brilworks<small>Super Admin</small></div>
+ <a data-p="overview"><span class="t"><i data-ic="home"></i><span>Home</span></span></a>
+ <a data-p="apps"><span class="t"><i data-ic="apps"></i><span>All apps</span></span><span class="n" id="nApps"></span></a>
+ <a data-p="attention"><span class="t"><i data-ic="alert"></i><span>Needs attention</span></span><span class="n bad" id="nAtt"></span></a>
+ <a data-p="admins"><span class="t"><i data-ic="shield"></i><span>Admins</span></span></a>
+ <a data-p="sources"><span class="t"><i data-ic="db"></i><span>Data sources</span></span></a>
+ <div class="foot"><div class="seg" id="seg" title="Theme"><button data-t="light" title="Light theme"><i data-ic="sun"></i></button><button data-t="dark" title="Dark theme"><i data-ic="moon"></i></button><button data-t="system" title="Match my computer"><i data-ic="monitor"></i></button></div><button class="ghost" onclick="showHelp()"><i data-ic="help"></i><span>How this works</span></button><button class="ghost" id="lo"><i data-ic="logout"></i><span>Sign out</span></button></div>
+</aside>
+<div class="main"><div class="top"><div class="tt"><h1 id="title"></h1><div class="sub" id="subt"></div></div><input type="search" id="q" placeholder="Search any app…  (press / )" autocomplete="off"><button id="rf" title="Re-read user counts from Firebase (takes about a minute)"><i data-ic="refresh"></i>Refresh users</button></div><div class="page" id="page"></div></div>
+<div class="drawer" id="dr"></div>
+<script>
+
+const IC={home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',apps:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+alert:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+trend:'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+play:'<path d="M5 3l14 9-14 9z"/>',store:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16l4-8 4 8M9.5 13h5"/>',check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+ext:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',refresh:'<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',sun:'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>'};
+const ic=(k,s=16)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||''}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(e=>e.outerHTML=ic(e.dataset.ic));
+function setTheme(t){localStorage.sa_theme=t;document.documentElement.dataset.theme=t;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));setTheme(localStorage.sa_theme||'light');
+const $=s=>document.querySelector(s),n=x=>x==null?'–':Number(x).toLocaleString('en-IN');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const head=s=>norm(String(s||'').split(/\s[–—-]\s|:|\s-\s/)[0]);
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
+let D=null,rows=[],page='overview',filter='all',sortK='users',sortDir=-1;
+let PLAY='https://play.google.com/console/u/0/developers/unknown';
+
+/* ---------- join Play + App Store + Firebase: exact package/bundle ids first, names second ---------- */
+function build(d){
+ const m=new Map(),get=(name,extra)=>{const keys=[norm(name),head(name),...(extra||[])].filter(Boolean);let r=keys.map(k=>m.get(k)).find(Boolean);if(!r)r={name,keys:new Set()};keys.forEach(k=>{r.keys.add(k);m.set(k,r)});return r};
+ const idCount={};Object.values(d.fbApps||{}).forEach(l=>new Set(l.map(a=>a.id)).forEach(id=>idCount[id]=(idCount[id]||0)+1));
+ for(const p of (d.snapshots?.play?.data||[])){const r=get(p.name,['id:'+p.package]);r.play=p}
+ for(const a of (d.snapshots?.ios?.data||[])){const mac=/mac/i.test(a.notes||'');const r=get(a.name,a.bundleId?['id:'+a.bundleId]:[]);(mac?(r.mac=a):(r.ios=a))}
+ const devRe=/[\s_-]*(dev|development|test|testing|staging|stage|qa)$/i,isDev=f=>devRe.test(f.name)||devRe.test(f.firebase);
+ for(const f of d.apps){const ids=[...new Set((d.fbApps?.[f.firebase]||[]).map(a=>a.id))].filter(id=>idCount[id]<=3&&/^[a-z]/i.test(id)&&id.includes('.')&&!/^com\.example/.test(id)).map(id=>'id:'+id);
+  const pid=norm(String(f.firebase).replace(devRe,'').replace(/-[a-z0-9]{4,7}$/,''));const L=(d.links||{})[f.firebase];
+  const r=get(f.name.replace(devRe,''),[pid,norm(f.firebase),...ids,...(L?[norm(L),head(L)]:[])]);(r.fbs=r.fbs||[]).push(f)}
+ const rank=f=>[isDev(f)?1:0,f.ok?0:1,-(f.total||0)];
+ for(const r of new Set(m.values())){if(!r.fbs)continue;r.fbs.sort((a,b)=>{const x=rank(a),y=rank(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]});r.fb=r.fbs[0];r.fbAlt=r.fbs.slice(1)}
+ return [...new Set(m.values())].map(r=>{if(!r.play&&!r.ios&&!r.mac&&r.fb)r.name=r.fb.name.replace(devRe,'');r.admin=(r.fbs||[]).map(f=>(d.adminLinks||{})[f.firebase]).find(Boolean)||null;r.users=r.fb&&r.fb.ok&&!r.fb.noAuth?r.fb.total:null;r.issues=issues(r);r.status=status(r);return r}).map((r,i)=>(r.i=i,r))}
+const playSt=r=>{const s=(r.play?.status||'').toLowerCase();return /suspend|remov/.test(s)?'bad':/internal|test|draft/.test(s)?'warn':/prod|publish/.test(s)?'ok':'mute'};
+const iosLive=r=>r.ios&&/ready/i.test(r.ios.liveState||'');
+function issues(r){const o=[],p=r.play,i=r.ios,pl=p?.playAppId?`${PLAY}/app/${p.playAppId}/app-dashboard`:null,as=i?.appleId?`https://appstoreconnect.apple.com/apps/${i.appleId}/distribution`:null;
+ if(p&&/suspend/i.test(p.status))o.push(['bad','Suspended by Google on Play','Open the app in Play Console → Policy status, read the reason, fix it and submit an appeal.',pl]);
+ if(p&&/remov/i.test(p.status))o.push(['bad','Removed by Google on Play','Open Play Console → Policy status to see why. A removed app usually needs a fix and a new submission.',pl]);
+ if(p&&/policy/i.test(p.notes||''))o.push(['warn','Google Play policy issues','Open Play Console → Policy status and fix each issue before it turns into a suspension.',pl]);
+ if(i&&/reject/i.test(i.liveState||''))o.push(['bad','Rejected on the App Store','Open App Store Connect, read Apple\'s message under App Review, fix it and resubmit.',as]);
+ if(i&&/pending paid/i.test(i.liveState||''))o.push(['warn','Apple Paid Agreement pending','Accept the Paid Apps agreement in App Store Connect → Business.',as]);
+ if(i&&i.rating!=null&&i.rating<3&&(i.ratingCount||0)>=5)o.push(['warn','Low App Store rating: '+i.rating+' from '+i.ratingCount+' ratings','Read the latest reviews in App Store Connect → Ratings and Reviews and reply to the common complaints.',as]);
+ if(p&&i&&p.version&&i.liveVersion&&p.version!==i.liveVersion&&playSt(r)==='ok'&&iosLive(r))o.push(['mute','Android ('+p.version+') and iOS ('+i.liveVersion+') versions differ','Not necessarily a problem, but users on one platform may be missing a release.',null]);
+ return o}
+function status(r){if(r.issues.some(x=>x[0]==='bad'))return['bad','Has a problem'];if((r.play&&playSt(r)==='ok')||iosLive(r))return['ok','Live in stores'];if(r.play||r.ios||r.mac)return['warn','Not live yet'];return['mute','Not on a store']}
+const needs=r=>r.issues.filter(x=>x[0]==='bad'||x[0]==='warn');
+
+/* ---------- views ---------- */
+const stat=(k,v,h,tip)=>`<div class="card" ${tip?`title="${esc(tip)}"`:''}><div class="k">${k}</div><div class="v">${v}</div>${h?`<div class="hint">${h}</div>`:''}</div>`;
+function overview(){
+ const ok=D.apps.filter(a=>a.ok&&!a.noAuth),sum=k=>ok.reduce((t,a)=>t+(a[k]||0),0);
+ const liveRows=rows.filter(r=>r.status[1]==='Live in stores'),att=rows.filter(r=>needs(r).length);
+ const withFb=rows.filter(r=>r.users!=null);
+ const daily={};ok.forEach(a=>a.daily.forEach(([k,v])=>daily[k]=(daily[k]||0)+v));const days=Object.entries(daily).sort(),mx=Math.max(1,...days.map(x=>x[1]));
+ const top=[...withFb].sort((a,b)=>b.users-a.users).slice(0,6),tm=top[0]?.users||1;
+ const grow=[...withFb].filter(r=>r.fb.new7>0).sort((a,b)=>b.fb.new7-a.fb.new7).slice(0,5);
+ const bad=att.filter(r=>r.issues.some(x=>x[0]==='bad'));
+ const g=grow[0];
+ const hero=`<div class="hero"><b>Here's where things stand.</b><ul>
+  <li><b>${n(rows.length)}</b> apps tracked: <b>${n(liveRows.length)}</b> live in the stores, <b>${n(rows.filter(r=>r.status[1]==='Not live yet').length)}</b> not live yet.</li>
+  <li><b>${n(sum('total'))}</b> people have signed up across all apps${g?`; <b>${esc(g.name)}</b> gained <b>${n(g.fb.new7)}</b> this week`:''}.</li>
+  <li>${att.length?`<b>${att.length}</b> app${att.length>1?'s':''} need${att.length>1?'':'s'} attention${bad.length?` (<b>${bad.length}</b> serious: ${bad.slice(0,3).map(r=>esc(r.name)).join(', ')}${bad.length>3?'…':''})`:''}. <a href="#" onclick="go('attention');return false" style="color:var(--acc)">See what to do →</a>`:'Nothing needs attention right now.'}</li></ul></div>`;
+ return `${helpBanner()}${hero}
+ <div class="grid kpis">${stat('Apps live in stores',n(liveRows.length),'on Google Play or the App Store',"Apps published on at least one store without a known problem")}${stat('Total users',n(sum('total')),'sign-ups across '+ok.length+' apps','Accounts created, counted from Firebase Authentication')}${stat('New this week',n(sum('new7')),'people who joined in the last 7 days')}${stat('Active this week',n(sum('active7')),'signed in or opened the app in 7 days','Based on last sign-in or token refresh, so it slightly overstates real use')}</div>
+ <div class="grid two"><div class="grid" style="align-content:start"><div class="card"><h3>New sign-ups per day, all apps (last 30 days)</h3><div class="bar">${days.map(([k,v])=>`<i title="${k}: ${n(v)} new users" style="height:${v/mx*100}%"></i>`).join('')}</div><div class="hint" style="margin-top:6px">Busiest day: ${n(mx)} new users. Hover a bar for the date.</div></div>
+ <div class="card"><h3>Biggest apps <span class="hint">(by users, click to open)</span></h3>${top.map(r=>`<div style="cursor:pointer" onclick="openApp(${r.i})"><div style="display:flex;justify-content:space-between"><span>${esc(r.name)}</span><b>${n(r.users)}</b></div><div class="hb"><b style="width:${r.users/tm*100}%"></b></div></div>`).join('')}<a href="#" onclick="go('apps');return false" style="color:var(--acc)">See all apps →</a></div></div>
+ <div class="grid" style="align-content:start"><div class="card"><h3>${ic('alert')}Needs attention</h3>${attList(att.slice(0,5))||'<div class="empty">All clear</div>'}${att.length>5?`<a href="#" onclick="go('attention');return false" style="color:var(--acc)">View all ${att.length} →</a>`:''}</div>
+ <div class="card"><h3>${ic('trend')}Growing fastest this week</h3>${grow.map(r=>`<div class="item click" onclick="openApp(${r.i})" style="padding:8px 0"><div class="m">${esc(r.name)}</div><b>+${n(r.fb.new7)}</b></div>`).join('')||'<div class="empty">No new sign-ups this week.</div>'}</div></div></div>`}
+function attList(list){return list.map(r=>`<div class="item click" onclick="openApp(${r.i})"><span class="sev ${needs(r).some(x=>x[0]==='bad')?'bad':'warn'}"></span><div class="m"><b>${esc(r.name)}</b>${needs(r).map(x=>`<div class="todo"><span class="pill ${x[0]}">${esc(x[1])}</span></div>`).join('')}</div></div>`).join('')}
+const FILTERS=[['all','All','Every app'],['live','Live in stores','Published on Google Play or the App Store'],['users','Has users','At least one signed-up user'],['attn','Needs attention','Rejected, suspended, policy issues or low rating'],['notlive','Not live yet','In testing, in review, rejected or being prepared'],['fbonly','Not on a store','Has a Firebase project but no Play or App Store listing found']];
+function pass(r,t,f){if(t&&!(r.name+' '+(r.play?.package||'')+' '+(r.ios?.bundleId||'')+' '+(r.fb?.firebase||'')).toLowerCase().includes(t))return false;
+ return f==='all'||(f==='live'&&r.status[1]==='Live in stores')||(f==='users'&&r.users>0)||(f==='attn'&&needs(r).length)||(f==='notlive'&&r.status[1]==='Not live yet')||(f==='fbonly'&&r.status[1]==='Not on a store')}
+const val={name:r=>r.name.toLowerCase(),users:r=>r.users??-1,new7:r=>r.users!=null?r.fb.new7:-1,active7:r=>r.users!=null?r.fb.active7:-1,status:r=>r.status[1]};
+function verCell(r){const b=[];if(r.play)b.push(`<span class="pill ${playSt(r)}" title="Google Play: ${esc(r.play.status||'')}">Android ${esc(r.play.version||r.play.status||'')}</span>`);
+ if(r.ios)b.push(`<span class="pill ${iosLive(r)?'ok':/reject/i.test(r.ios.liveState||'')?'bad':'warn'}" title="App Store: ${esc(r.ios.liveState||'')}">iOS ${esc(r.ios.liveVersion||r.ios.liveState||'')}</span>`);
+ if(r.mac)b.push(`<span class="pill mute" title="macOS app">Mac ${esc(r.mac.liveVersion||'')}</span>`);return b.join(' ')||'<span class="hint">not on a store</span>'}
+function apps(){const t=$('#q').value.trim().toLowerCase();const list=rows.filter(r=>pass(r,t,filter)).sort((a,b)=>{const x=val[sortK](a),y=val[sortK](b);return(x>y?1:x<y?-1:0)*sortDir});
+ const th=(k,l,c,tip)=>`<th class="${c||''}" title="${esc(tip||'Click to sort')}" onclick="sortBy('${k}')">${l}${sortK===k?(sortDir>0?' ▲':' ▼'):''}</th>`;
+ return `<div class="chips">${FILTERS.map(([k,l,tip])=>`<span class="chip ${filter===k?'on':''}" title="${tip}" onclick="setFilter('${k}')">${l} <small>${rows.filter(r=>pass(r,t,k)).length}</small></span>`).join('')}</div>
+ <div class="card" style="padding:0;overflow:auto;max-height:calc(100vh - 210px)"><table><tr>${th('name','App')}${th('status','Status',null,'Is it live in the stores, and is anything wrong?')}<th title="Version currently on each store">Store versions</th>${th('users','Users','num','Total accounts signed up')}${th('new7','New this week','num','Joined in the last 7 days')}${th('active7','Active this week','num','Signed in or opened the app in the last 7 days')}</tr>
+ ${list.map(r=>`<tr class="r" onclick="openApp(${r.i})" title="Click for details"><td><b>${esc(r.name)}</b>${r.admin?` <a href="${esc(r.admin.url)}" target="_blank" rel="noopener" title="Open ${esc(r.name)} admin panel" onclick="event.stopPropagation()" style="color:var(--acc)">${ic('ext',14)}</a>`:''}<div class="hint">${esc(r.play?.package||r.ios?.bundleId||r.fb?.firebase||'')}</div></td><td><span class="pill ${r.status[0]}">${r.status[1]}</span>${needs(r).length?` <span class="pill ${needs(r).some(x=>x[0]==='bad')?'bad':'warn'}" title="${esc(needs(r).map(x=>x[1]).join('; '))}">${needs(r).length} issue${needs(r).length>1?'s':''}</span>`:''}</td>
+ <td>${verCell(r)}</td><td class="num">${r.fb?.noAuth?'<span class="hint" title="Firebase Authentication is not turned on for this project">no sign-in</span>':n(r.users)}</td><td class="num">${r.users!=null?n(r.fb.new7):'–'}</td><td class="num">${r.users!=null?n(r.fb.active7):'–'}</td></tr>`).join('')||`<tr><td colspan="6" class="empty">No apps match. Try a different filter or clear the search.</td></tr>`}</table></div>`}
+function attention(){const list=rows.filter(r=>needs(r).length).sort((a,b)=>needs(b).filter(x=>x[0]==='bad').length-needs(a).filter(x=>x[0]==='bad').length);
+ if(!list.length)return '<div class="card empty">Nothing flagged.</div>';
+ return `<div class="hint" style="margin-bottom:12px">Most serious first. Each item says what is wrong and what to do next.</div><div class="card">${list.map(r=>`<div class="item"><span class="sev ${needs(r).some(x=>x[0]==='bad')?'bad':'warn'}"></span><div class="m"><b style="cursor:pointer" onclick="openApp(${r.i})">${esc(r.name)}</b> <span class="hint">${esc(r.play?.package||r.ios?.bundleId||'')}</span>${needs(r).map(x=>`<div style="margin-top:8px"><span class="pill ${x[0]}">${esc(x[1])}</span><div class="todo"><b>What to do:</b> ${esc(x[2])}</div>${x[3]?`<a class="btn" target="_blank" href="${esc(x[3])}">Open in ${/appstore/.test(x[3])?'App Store Connect':'Play Console'} ↗</a>`:''}</div>`).join('')}</div></div>`).join('')}</div>`}
+function sources(){const pa=D.snapshots?.play,ia=D.snapshots?.ios,ok=D.apps.filter(a=>a.ok).length,noa=D.apps.filter(a=>a.noAuth).length;
+ const row=(name,state,cls,txt)=>`<div class="item"><div class="m"><b>${name}</b><div class="hint">${txt}</div></div><span class="pill ${cls}">${state}</span></div>`;
+ return `<div class="hint" style="margin-bottom:12px">Where each number on this site comes from, and how fresh it is.</div><div class="card">
+ ${row('Users — Firebase',ok+' of '+D.apps.length+' projects','ok','Updated '+ago(D.generatedAt)+'. Press "Refresh users" at the top to update. '+(noa?noa+' projects have sign-in switched off, so they show no users.':''))}
+ ${row('Google Play listings',pa?n(pa.data.length)+' apps':'missing',pa?'warn':'bad','Snapshot taken '+(pa?ago(pa.at):'–')+' by reading Play Console. Does not update by itself, and has no ratings yet.')}
+ ${row('App Store listings',ia?n(ia.data.length)+' apps':'missing',ia?'warn':'bad','Snapshot taken '+(ia?ago(ia.at):'–')+' by reading App Store Connect. Most bundle IDs and ratings are missing.')}
+ ${row('Automatic store updates',D.stores?'connected':'not connected',D.stores?'ok':'mute','Connect once and the store numbers stay fresh by themselves, with full versions, states and ratings. Steps below.')}</div>
+ <div class="card" style="margin-top:12px"><h3>Why store downloads and Firebase sign-ups never match</h3><div class="todo">• <b>Different things.</b> A download is one install on one device. A Firebase user is one account. One person can have several devices, or several accounts.</div><div class="todo">• <b>Platforms.</b> Google Play counts Android only, the App Store counts iPhone only. Firebase counts everyone on the same project.</div><div class="todo">• <b>Accounts never shrink.</b> Uninstalling does not delete the account, but it does lower the install count.</div><div class="todo">• <b>Test accounts.</b> Team members and testers create accounts too. Test builds are not store downloads.</div><div class="todo">• <b>The Play figure here is limited.</b> It was read from the production-track page, not from lifetime download reports. The App Store download count is not collected yet. The store API keys below fix both.</div></div>
+ <div class="card" style="margin-top:12px"><h3>Connect the stores (about 15 minutes, once)</h3>
+ <div class="step"><b>1</b><div><b>Apple:</b> App Store Connect → Users and Access → Integrations → create an API key. Keep the Key ID, the Issuer ID and the downloaded <code>.p8</code> file.</div></div>
+ <div class="step"><b>2</b><div><b>Google:</b> in Google Cloud create a service account, then invite it in Play Console → Users and permissions with read access to reports.</div></div>
+ <div class="step"><b>3</b><div>Tell Claude where the files are. It sets <code>ASC_KEY_ID</code>, <code>ASC_ISSUER_ID</code>, <code>ASC_KEY_PATH</code> and <code>PLAY_SA_JSON</code> and runs the refresh.</div></div></div>`}
+
+/* ---------- detail drawer ---------- */
+function summaryLine(r){const p=[];const l=[];if(r.play&&playSt(r)==='ok')l.push('Google Play '+(r.play.version||''));if(iosLive(r))l.push('the App Store '+r.ios.liveVersion);
+ p.push(l.length?`Live on <b>${l.join(' and ')}</b>.`:(r.play||r.ios||r.mac)?'<b>Not live in the stores right now.</b>':'No store listing found for this app.');
+ if(r.users!=null)p.push(`<b>${n(r.users)}</b> users, <b>${n(r.fb.new7)}</b> joined this week and <b>${n(r.fb.active7)}</b> were active.`);else if(r.fb?.noAuth)p.push('Firebase sign-in is not turned on for this app.');
+ return p.join(' ')}
+function openApp(id){const r=rows.find(x=>x.i===id);if(!r)return;const f=r.fb&&r.fb.ok&&!r.fb.noAuth?r.fb:null,p=r.play,i=r.ios||r.mac;const mx=f&&f.daily.length?Math.max(1,...f.daily.map(x=>x[1])):1;
+ const links=[p?.playAppId&&`<a class="btn" target="_blank" href="${PLAY}/app/${esc(p.playAppId)}/app-dashboard">Play Console ↗</a>`,p&&`<a class="btn" target="_blank" href="https://play.google.com/store/apps/details?id=${esc(p.package)}">Play Store page ↗</a>`,i?.appleId&&`<a class="btn" target="_blank" href="https://appstoreconnect.apple.com/apps/${esc(i.appleId)}/distribution">App Store Connect ↗</a>`,r.fb&&`<a class="btn" target="_blank" href="https://console.firebase.google.com/project/${esc(r.fb.firebase)}/authentication/users">Firebase users ↗</a>`].filter(Boolean).join('');
+ const kv=(a)=>a.map(([k,v])=>`<div><div class="k">${k}</div><div style="font-size:15px;font-weight:600">${esc(v==null||v===''?'–':v)}</div></div>`).join('');
+ $('#dr').innerHTML=`<div class="hd"><div style="flex:1"><div style="font-size:19px;font-weight:650">${esc(r.name)}</div><div class="hint">${esc(p?.package||i?.bundleId||r.fb?.firebase||'')}</div><div style="margin-top:6px"><span class="pill ${r.status[0]}">${r.status[1]}</span></div></div><button class="ghost" onclick="closeApp()">Close</button></div>
+ <div class="bd"><div class="card" style="background:var(--accbg)">${summaryLine(r)}</div>
+ ${r.admin?`<div class="card"><h3>${ic('shield')}App admin panel</h3><div class="hint" style="margin-bottom:10px">${esc(r.admin.label||'This app has its own admin panel.')} Opens in a new tab. Chrome fills in the saved password when you sign in there.</div><a class="btn" style="background:var(--acc);color:#fff;border-color:var(--acc)" target="_blank" rel="noopener" href="${esc(r.admin.url)}">${ic('ext')}Open admin panel</a>${r.admin.email?`<button class="ghost" style="margin-left:4px" onclick="copyText('${esc(r.admin.email)}',this)">${ic('copy')}Copy login email</button>`:''}</div>`:''}
+ 
+ ${needs(r).length?`<div class="card"><h3>${ic('alert')}Needs attention</h3>${needs(r).map(x=>`<div style="margin-bottom:10px"><span class="pill ${x[0]}">${esc(x[1])}</span><div class="todo"><b>What to do:</b> ${esc(x[2])}</div></div>`).join('')}</div>`:''}
+ <div class="card"><h3>${ic('users')}Users</h3>${f?`<div class="dl">${[['Total',f.total],['Active this week',f.active7],['Active this month',f.active30],['New today',f.new1],['New this week',f.new7],['New this month',f.new30]].map(([k,v])=>`<div><div class="k">${k}</div><div class="v">${n(v)}</div></div>`).join('')}</div>
+ <div class="k" style="margin-top:14px">New sign-ups per day (last 30 days)</div><div class="bar">${f.daily.map(([k,v])=>`<i title="${k}: ${v}" style="height:${v/mx*100}%"></i>`).join('')}</div>
+ <div class="k" style="margin-top:10px">How they sign in</div><div style="margin-top:4px">${Object.entries(f.providers).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="pill mute">${esc(k==='apple/other'?'Apple':k[0].toUpperCase()+k.slice(1))} ${n(v)} (${Math.round(v/f.total*100)}%)</span> `).join('')}</div>`:`<div class="hint">${r.fb?.noAuth?'Firebase sign-in (Authentication) is not set up in project '+esc(r.fb.firebase)+', so there are no user counts.':r.fb?'Could not read users: '+esc(r.fb.error||''):'No Firebase project is linked to this app yet.'}</div>`}</div>
+ ${compareCard(r)}
+ ${r.fb?`<div class="card"><h3>${ic('flame')}Firebase details</h3><div class="dl2">${kv([['Project',r.fb.firebase],['Admin accounts',f?r.fb.admins:null],['Sign-in switched on',r.fb.noAuth?'No':'Yes'],['Disabled accounts',f?r.fb.disabled:null]])}</div>${(()=>{const l=(D.fbApps||{})[r.fb.firebase]||[],seen=new Set();return l.length?`<div class="k" style="margin-top:10px">Registered apps</div>${l.filter(a=>{const k=a.platform+a.id;if(seen.has(k))return false;seen.add(k);return true}).map(a=>`<div class="hint">${esc(a.platform)} · ${esc(a.name||'')} · ${a.platform==='WEB'?'web app':esc(a.id)}</div>`).join('')}`:''})()}${f?`<div style="margin-top:12px"><button onclick="openUsers(${r.i})">View users and admins →</button></div>`:''}</div>`:''}
+ ${r.fbAlt&&r.fbAlt.length?`<div class="card"><h3>Other Firebase projects for this app</h3><div class="hint" style="margin-bottom:6px">Usually test or older copies. Not counted in the numbers above.</div>${r.fbAlt.map(a=>`<div style="display:flex;justify-content:space-between"><span>${esc(a.name)} <span class="hint">${esc(a.firebase)}</span></span><b>${a.noAuth?'no sign-in':n(a.total)+' users'}</b></div>`).join('')}</div>`:''}
+ <div class="card"><h3>${ic('play')}Google Play</h3>${p?`<div class="dl2">${kv([['Status',p.status],['Version',(p.version||'')+(p.versionCode?' ('+p.versionCode+')':'')],['Rollout',p.rollout],['Installs',p.installs],['Rating',p.rating?p.rating+' ('+n(p.ratingCount)+')':null]])}</div>${p.notes?`<div class="hint" style="margin-top:8px">${esc(p.notes)}</div>`:''}`:'<div class="hint">Not found on Google Play.</div>'}</div>
+ <div class="card"><h3>${ic('store')}App Store</h3>${i?`<div class="dl2">${kv([['Live version',i.liveVersion],['State',i.liveState],['Waiting version',i.pendingVersion?i.pendingVersion+' · '+i.pendingState:null],['Rating',i.rating?i.rating+' ('+n(i.ratingCount)+')':null]])}</div>${i.notes?`<div class="hint" style="margin-top:8px">${esc(i.notes)}</div>`:''}`:'<div class="hint">Not found on the App Store.</div>'}</div>
+ <div><div class="k" style="margin-bottom:4px">Open in</div>${links}</div></div>`;$('#dr').classList.add('open')}
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);const o=btn.innerHTML;btn.innerHTML=ic('check')+'Copied';setTimeout(()=>btn.innerHTML=o,1500)}catch{}}
+function closeApp(){$('#dr').classList.remove('open')}
+
+
+/* ---------- downloads vs sign-ups ---------- */
+const playInstalls=p=>{const m=String(p?.installs||'').replace(/,/g,'').match(/([\d.]+)\s*([kKmM])?/);return m?Math.round(+m[1]*({k:1e3,m:1e6}[(m[2]||'').toLowerCase()]||1)):null};
+function compareCard(r){const pi=playInstalls(r.play),u=r.users;if(pi==null||u==null||!r.fb)return '';
+ const ratio=u/Math.max(pi,1),agree=ratio>=0.6&&ratio<=1.6,reasons=[];
+ if(r.ios||r.mac)reasons.push('<b>Firebase counts every platform together.</b> The Play number is Android only. This app is also on the App Store, and I have not collected Apple\'s download count yet, so the full picture is missing half the downloads.');
+ if(ratio>1.6){reasons.push('<b>The Play figure is not a lifetime download total.</b> It comes from the production-track page and counts current installs, so people who uninstalled, switched phone or got the app from a test link are not in it.');
+  reasons.push('<b>Firebase counts accounts, and accounts only grow.</b> Uninstalling the app does not remove the account. Test accounts, team members and old versions of the app on the same Firebase project are all counted too.');
+  if(!r.ios&&!r.mac)reasons.push('<b>No App Store version is live</b>, so the extra accounts are probably team testing, internal testers or web sign-ups.');
+  if(r.fbAlt&&r.fbAlt.length)reasons.push('This app has more than one Firebase project, see the list below. Only the main one is counted here.')}
+ if(ratio<0.6)reasons.push('<b>Many installs never create an account.</b> Either the app works without signing in, or people leave before signing up. That drop-off is itself worth looking at.');
+ return `<div class="card" style="border-color:${agree?'var(--line)':'var(--warn)'}"><h3>${agree?ic('check'):ic('alert')}Do the numbers agree?</h3>
+ <div class="dl2"><div><div class="k">Google Play installs (Android only)</div><div class="v">${n(pi)}</div></div><div><div class="k">Firebase accounts (all platforms)</div><div class="v">${n(u)}</div></div></div>
+ <div class="hint" style="margin:8px 0">${agree?'These are close, which is what you would expect.':`Firebase has about <b>${ratio>=1?ratio.toFixed(1)+'x more':(1/ratio).toFixed(1)+'x fewer'}</b> than Play. That is normal when two different things are counted, but here is why:`}</div>
+ ${reasons.map(x=>`<div class="todo" style="margin-top:6px">• ${x}</div>`).join('')}</div>`}
+
+/* ---------- users and admins ---------- */
+let US={proj:null,name:'',q:'',f:'all',sort:'created',dir:'desc',page:0,data:null},ADM=null;
+function openUsers(id){const r=rows.find(x=>x.i===id);if(!r||!r.fb)return;closeApp();US={proj:r.fb.firebase,name:r.name,q:'',f:'all',sort:'created',dir:'desc',page:0,data:null};go('users')}
+const when=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'–';
+function usersPage(){if(!US.proj)return '<div class="card empty">Open an app and choose "View users and admins".</div>';setTimeout(loadUsers,0);
+ const F=[['all','All'],['admins','Admins'],['new7','Joined this week'],['active7','Active this week'],['inactive30','Gone 30+ days'],['unverified','Email not verified'],['noemail','No email'],['disabled','Disabled']];
+ return `<div style="margin-bottom:12px"><a href="#" onclick="go('apps');return false" style="color:var(--acc)">← All apps</a></div>
+ <div class="chips">${F.map(([k,l])=>`<span class="chip ${US.f===k?'on':''}" onclick="US.f='${k}';US.page=0;render()">${l}</span>`).join('')}<input type="search" id="uq" placeholder="Search email, name or ID" value="${esc(US.q)}" style="margin-left:auto"></div>
+ <div class="card" style="padding:0;overflow:auto;max-height:calc(100vh - 260px)" id="utable"><div class="empty">Loading…</div></div><div id="upager" class="hint" style="margin-top:10px"></div>
+ <div class="hint" style="margin-top:6px">Contains personal data. Only people signed in here can see it.</div>`}
+async function loadUsers(){const u=US;if(!u.proj)return;const qs=new URLSearchParams({project:u.proj,q:u.q,f:u.f,sort:u.sort,dir:u.dir,page:u.page});
+ const r=await fetch('/api/users?'+qs);if(r.status===401)return location='/login';const d=await r.json();u.data=d;
+ const th=(k,l)=>`<th onclick="US.sort='${k}';US.dir=US.sort==='${k}'&&US.dir==='desc'?'asc':'desc';US.page=0;loadUsers()">${l}${u.sort===k?(u.dir==='asc'?' ▲':' ▼'):''}</th>`;
+ const el=$('#utable');if(!el)return;
+ el.innerHTML=`<table><tr>${th('email','Email')}${th('name','Name')}<th>Signs in with</th>${th('created','Joined')}${th('lastSeen','Last active')}<th>Role</th><th>Status</th></tr>
+ ${d.rows.map(x=>`<tr><td>${esc(x.email||'(no email)')}<div class="hint">${esc(x.uid)}</div></td><td>${esc(x.name||'–')}</td><td>${esc(x.provider==='apple/other'?'Apple':x.provider)}</td><td>${when(x.created)}</td><td>${when(x.lastSeen)}</td>
+ <td>${x.admin?'<span class="pill bad" title="Has admin rights in this app">Admin</span>':x.role?`<span class="pill mute">${esc(x.role)}</span>`:'–'}</td><td>${x.disabled?'<span class="pill bad">Disabled</span>':x.email&&!x.verified?'<span class="pill warn">Not verified</span>':'<span class="pill ok">OK</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No users match.</td></tr>'}</table>`;
+ const pages=Math.max(1,Math.ceil(d.total/d.size));$('#upager').innerHTML=`${n(d.total)} users in ${esc(u.name)} · page ${d.page+1} of ${pages} `+(d.page>0?'<button class="ghost" onclick="US.page--;loadUsers()">‹ Prev</button> ':'')+(d.page+1<pages?'<button class="ghost" onclick="US.page++;loadUsers()">Next ›</button>':'')}
+document.addEventListener('input',e=>{if(e.target.id==='uq'){clearTimeout(window.__ut);window.__ut=setTimeout(()=>{US.q=e.target.value;US.page=0;loadUsers()},250)}});
+function adminsPage(){setTimeout(async()=>{const live=rows.filter(r=>r.fb&&(r.status[1]==='Live in stores'||r.status[1]==='Has a problem')&&r.users!=null);
+  const projects=[...new Set(live.flatMap(r=>r.fbs.map(f=>f.firebase)))].join(',');const r=await fetch('/api/admins?projects='+encodeURIComponent(projects));if(r.status===401)return location='/login';ADM=(await r.json()).rows;const el=$('#admtable');if(!el)return;
+  el.innerHTML=`<table><tr><th>App</th><th>Email</th><th>Access</th><th>Last active</th><th>Status</th></tr>${ADM.map(x=>`<tr><td><b>${esc(x.app)}</b><div class="hint">${esc(x.project)}</div></td><td>${esc(x.email||'(no email)')}<div class="hint">${esc(x.uid)}</div></td><td><span class="pill bad">${esc(Object.entries(x.claims||{}).map(([k,v])=>k+': '+v).join(', '))}</span></td><td>${when(x.lastSeen)}</td><td>${x.disabled?'<span class="pill bad">Disabled</span>':'<span class="pill ok">OK</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No admin accounts found.</td></tr>'}</table>`},0);
+ return `<div class="hint" style="margin-bottom:12px">Everyone who holds an admin role in an app that is live in the stores. Taken from each Firebase project's sign-in records. This shows who has admin rights in Firebase, not who has a console login.</div><div class="card" style="padding:0;overflow:auto" id="admtable"><div class="empty">Loading…</div></div>`}
+
+/* ---------- help + plumbing ---------- */
+function helpBanner(){return localStorage.sa_help?'':`<div class="help"><div><b>New here? Three things to know.</b><ul><li><b>Home</b> is the summary. <b>All apps</b> is the full list: click any app for details. <b>Needs attention</b> says what is wrong and what to do.</li><li>User numbers come live from Firebase. Store info (versions, status) is a snapshot, see <b>Data sources</b>.</li><li>Press <b>/</b> anywhere to search. Press <b>Esc</b> to close the details panel.</li></ul></div><button class="ghost" onclick="localStorage.sa_help=1;render()">Got it</button></div>`}
+function showHelp(){localStorage.removeItem('sa_help');go('overview')}
+const T={overview:['Home',()=>'A summary of every app, updated '+ago(D.generatedAt)],apps:['All apps',()=>`${rows.length} apps. Click any row for details.`],attention:['Needs attention',()=>'Problems that need a person to act'],sources:['Data sources',()=>'Where the numbers come from'],users:['Users and admins',()=>US.name?US.name+' · from Firebase sign-in records':''],admins:['Admins',()=>'Admin accounts across live apps']};
+function render(){const t=$('#q').value.trim();if(t&&page!=='apps')page='apps';if(page==='users'&&!US.proj)page='overview';
+ $('#title').textContent=T[page][0];$('#subt').textContent=T[page][1]();document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.p===page));
+ $('#page').innerHTML={overview,apps,attention,sources,users:usersPage,admins:adminsPage}[page]()}
+function go(p){$('#q').value='';page=p;location.hash=p;render();$('#page').scrollTop=0}
+function sortBy(k){sortDir=sortK===k?-sortDir:(k==='name'?1:-1);sortK=k;render()}
+function setFilter(k){filter=k;render()}
+document.querySelectorAll('aside a').forEach(a=>a.onclick=()=>go(a.dataset.p));
+$('#q').oninput=()=>{page='apps';render()};
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.id!=='q'){e.preventDefault();$('#q').focus()}if(e.key==='Escape')closeApp()});
+async function load(m){const r=await fetch('/api/summary',{method:m||'GET'});if(r.status===401)return location='/login';D=await r.json();if(D.playDev)PLAY='https://play.google.com/console/u/0/developers/'+D.playDev;if(!r.ok){if(m){alert(D.error||'Could not refresh');return}$('#page').innerHTML='<div class="card empty">'+esc(D.error||'No data yet')+'</div>';return}rows=build(D);
+ $('#nApps').textContent=rows.length;$('#nAtt').textContent=rows.filter(r=>needs(r).length).length;render()}
+$('#rf').onclick=async()=>{const b=$('#rf');b.disabled=true;b.textContent='Refreshing… up to a minute';try{await load('POST')}catch(e){b.textContent='Refresh failed'}finally{b.disabled=false;b.innerHTML=ic('refresh')+'Refresh users'}};
+$('#lo').onclick=async()=>{await fetch('/api/logout',{method:'POST'});location='/login'};
+page=(location.hash||'#overview').slice(1);if(!T[page])page='overview';load();
+</script></body></html>

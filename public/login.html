@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Super Admin – Sign in</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:14px system-ui;background:#f6f7f9;color:#14171c}
+form,.box{background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:28px;width:340px;display:grid;gap:12px}
+h1{font-size:18px;margin:0}input{padding:10px;border:1px solid #cfd4dc;border-radius:8px;font-size:14px}
+button{padding:10px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:14px;cursor:pointer}button.g{background:#fff;color:#14171c;border:1px solid #cfd4dc}
+#e{color:#dc2626;min-height:18px;font-size:13px}hr{border:0;border-top:1px solid #e4e7ec;width:100%}</style></head><body>
+<div class="box"><h1>Super Admin · All apps</h1>
+<button class="g" id="g">Continue with Google</button><hr>
+<form id="f" style="border:0;padding:0;width:auto"><input id="em" type="email" placeholder="Email" autocomplete="username" required><input id="pw" type="password" placeholder="Password" autocomplete="current-password" required><button>Sign in</button></form>
+<div id="e"></div></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,signInWithPopup,GoogleAuthProvider} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+const cfg=await (await fetch('/api/config')).json(),e=document.getElementById('e');
+const auth=getAuth(initializeApp(cfg.firebase));
+if(!cfg.password){document.getElementById('f').style.display='none';document.querySelector('hr').style.display='none'}
+const post=async(p,b)=>{const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(r.ok)location='/';else e.textContent=j.error};
+document.getElementById('f').onsubmit=ev=>{ev.preventDefault();post('/api/login',{email:em.value,password:pw.value})};
+document.getElementById('g').onclick=async()=>{try{const r=await signInWithPopup(auth,new GoogleAuthProvider());post('/api/google',{idToken:await r.user.getIdToken()})}catch(x){e.textContent='Google sign-in failed'}};
+</script></body></html>

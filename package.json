@@ -1,0 +1,16 @@
+{
+  "name": "brilworks-super-admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "One dashboard for every app: Firebase users, Google Play and App Store status, alerts.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "collect": "node scripts/collect.mjs",
+    "publish-data": "node scripts/publish.mjs",
+    "refresh": "node scripts/collect.mjs && node scripts/publish.mjs",
+    "alerts": "node scripts/alerts.mjs"
+  },
+  "dependencies": { "@vercel/blob": "^2.0.0" },
+  "engines": { "node": ">=20" }
+}

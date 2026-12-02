@@ -1,0 +1,3 @@
+[
+  { "id": "myapp", "name": "My App", "firebase": "my-firebase-project-id", "ios": null, "android": null }
+]

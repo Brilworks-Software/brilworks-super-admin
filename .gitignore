@@ -1,0 +1,16 @@
+# Private data and secrets: NEVER commit
+data/
+.env
+.env.*
+!.env.example
+.vercel/
+node_modules/
+*.p8
+*service-account*.json
+*-adminsdk-*.json
+# Private config (internal inventory, admin URLs/emails): use the *.example.json files as a template
+apps.json
+links.json
+admin-links.json
+.DS_Store
+config.json
