@@ -19,3 +19,5 @@ config.json
 .env*
 supabase-apps.json
 tags.json
+
+.keys/

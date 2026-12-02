@@ -4,6 +4,7 @@ import { put } from '@vercel/blob';
 import { E, readData } from './_lib.mjs';
 import { listing } from './_extensions.mjs';
 import { whatstackAnalytics } from './_whatstack.mjs';
+import { extensionStoreStats } from './_analytics.mjs';
 import { playInstalls } from './_play.mjs';
 import { appStoreDownloads } from './_asc.mjs';
 
@@ -113,6 +114,11 @@ export async function alertCheck(S, { dryRun = false } = {}) {
     const key = 'ios:' + b + '|' + v.date, prev = state[key] || 0, n = v.downloads1;
     if (v.date && n >= min && (prev === 0 || n >= prev * 2)) { lines.push(`${v.name} (App Store): ${n} downloads on ${v.date}`); next[key] = n; }
   }
+  // Chrome extension installs (store listing analytics): same rule
+  for (const [id, v] of Object.entries(S.extensionStore?.items || {})) {
+    if (!v.date) continue; const x = (S.extensions?.items || []).find(e => e.id === id), key = 'ext:' + id + '|' + v.date, prev = state[key] || 0, n = v.installs1;
+    if (n >= min && (prev === 0 || n >= prev * 2)) { lines.push(`${x?.name || id} (Chrome extension): ${n} installs on ${v.date}`); next[key] = n; }
+  }
   const keep = new Date(Date.now() - 10 * DAY).toISOString().slice(0, 10);
   for (const k of Object.keys(next)) if (k.split('|')[1] < keep) delete next[k];
   if (!lines.length) return { sent: false, count: 0 };
@@ -160,6 +166,9 @@ export async function refreshAll({ only = null, dryRun = false, log = () => {} }
   // Google Play installs (keyless, read-only); only when running on Vercel
   try { if (!only && E('VERCEL')) { S.playStats = { fetchedAt: new Date(now).toISOString(), apps: await playInstalls((S.snapshots?.play?.data || []).map(a => a.package).filter(Boolean)) }; } }
   catch (e) { S.playStats = { ...(S.playStats || {}), error: String(e.message).slice(0, 160), fetchedAt: S.playStats?.fetchedAt }; log('play failed', e.message); }
+  // Chrome Web Store listing analytics (views, installs, countries, sources)
+  try { if (!only && E('GA_REFRESH_TOKEN')) { S.extensionStore = { fetchedAt: new Date(now).toISOString(), items: await extensionStoreStats() }; } }
+  catch (e) { S.extensionStore = { ...(S.extensionStore || {}), error: String(e.message).slice(0, 140) }; log('store analytics failed', e.message); }
   // WhatStack: its own usage data (users, scans) from its Supabase project
   try { if (!only && E('WHATSTACK_URL') && E('WHATSTACK_KEY')) { S.extensionAnalytics = S.extensionAnalytics || {}; S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl = await whatstackAnalytics(E('WHATSTACK_URL'), E('WHATSTACK_KEY')); } }
   catch (e) { S.extensionAnalytics = S.extensionAnalytics || {}; log('whatstack failed', e.message); if (S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl) S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl.error = String(e.message).slice(0, 100); }
