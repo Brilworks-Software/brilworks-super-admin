@@ -82,6 +82,7 @@ const out = { generatedAt: new Date(now).toISOString(), apps: results };
 out.stores = read('data/stores.json');
 out.links = read('links.json') || {};
 out.adminLinks = read('admin-links.json') || {};
+out.tags = read('tags.json') || {};
 out.playDev = (read('config.json') || {}).playDeveloperId || null;
 out.fbApps = { ...(read('data/firebase-apps.json') || {}), ...sbIds };
 const snap = f => { try { return { data: JSON.parse(fs.readFileSync(f,'utf8')), at: fs.statSync(f).mtime.toISOString() }; } catch { return null; } };

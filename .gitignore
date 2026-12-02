@@ -18,3 +18,4 @@ config.json
 .vercel
 .env*
 supabase-apps.json
+tags.json
