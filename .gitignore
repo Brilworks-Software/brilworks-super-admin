@@ -14,3 +14,5 @@ links.json
 admin-links.json
 .DS_Store
 config.json
+.vercel
+.env*

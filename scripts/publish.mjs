@@ -1,12 +1,12 @@
 // Uploads the collected data to the private Vercel Blob store so the deployed dashboard can read it.
 // Run on the computer that has the Firebase login:  npm run refresh   (= collect + publish)
-// Needs BLOB_READ_WRITE_TOKEN (run `vercel env pull .env.local` once after linking the project).
+// Needs BLOB_READ_WRITE_TOKEN (run `vercel env pull .env.vercel` once after linking the project).
 import fs from 'node:fs';
 import { put } from '@vercel/blob';
-for (const f of ['.env.local']) if (fs.existsSync(f)) for (const l of fs.readFileSync(f, 'utf8').split('\n')) {
+for (const f of ['.env.vercel']) if (fs.existsSync(f)) for (const l of fs.readFileSync(f, 'utf8').split('\n')) {
   const i = l.indexOf('='); if (i > 0 && !l.startsWith('#')) { const k = l.slice(0, i).trim(); if (!(k in process.env)) process.env[k] = l.slice(i + 1).trim().replace(/^"|"$/g, ''); }
 }
-if (!process.env.BLOB_READ_WRITE_TOKEN) { console.error('BLOB_READ_WRITE_TOKEN missing. Run: vercel env pull .env.local'); process.exit(1); }
+if (!process.env.BLOB_READ_WRITE_TOKEN) { console.error('BLOB_READ_WRITE_TOKEN missing. Run: vercel env pull .env.vercel'); process.exit(1); }
 const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const S = read('data/summary.json');
 if (!S) { console.error('No data/summary.json. Run: npm run collect'); process.exit(1); }

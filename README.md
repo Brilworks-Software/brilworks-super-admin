@@ -30,7 +30,7 @@ Sign-in: Google (only `ADMIN_EMAIL` is accepted) and optional email + password (
 
 1. `vercel link`, then `vercel blob create-store <name> --access private`
 2. Add the variables from `.env.example` in Vercel (use a different `SESSION_SECRET` than local)
-3. `vercel env pull .env.local` then `npm run refresh` to upload data
+3. `vercel env pull .env.vercel` then `npm run refresh` to upload data
 4. `vercel deploy --prod`
 5. Add the deployed domain to Firebase Authentication > Settings > Authorized domains so Google sign-in works
 
