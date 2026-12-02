@@ -84,6 +84,7 @@ out.links = read('links.json') || {};
 out.adminLinks = read('admin-links.json') || {};
 out.tags = read('tags.json') || {};
 out.extensions = read('data/extensions.json');
+try { const { whatstackAnalytics } = await import('../api/_whatstack.mjs'); if (sbEnv.WHATSTACK_URL && sbEnv.WHATSTACK_KEY) out.extensionAnalytics = { jjhagjfpflmoloejdpcchceacgofaahl: await whatstackAnalytics(sbEnv.WHATSTACK_URL, sbEnv.WHATSTACK_KEY) }; } catch (e) { console.log('whatstack analytics skipped:', e.message); }
 out.playDev = (read('config.json') || {}).playDeveloperId || null;
 out.fbApps = { ...(read('data/firebase-apps.json') || {}), ...sbIds };
 const snap = f => { try { return { data: JSON.parse(fs.readFileSync(f,'utf8')), at: fs.statSync(f).mtime.toISOString() }; } catch { return null; } };

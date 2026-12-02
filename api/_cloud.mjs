@@ -2,6 +2,8 @@
 // so it can run on Vercel by itself. Credentials come from env: FIREBASE_REFRESH_TOKEN (read-only use) and SUPABASE_<ID>_URL/_KEY.
 import { put } from '@vercel/blob';
 import { E, readData } from './_lib.mjs';
+import { listing } from './_extensions.mjs';
+import { whatstackAnalytics } from './_whatstack.mjs';
 
 const DAY = 86400000;
 const day = t => new Date(t + 330 * 60000).toISOString().slice(0, 10); // IST, same as the Mac collector
@@ -132,10 +134,21 @@ export async function refreshAll({ only = null, dryRun = false, log = () => {} }
       }
     }
   }));
+  // Chrome extensions: refresh users / rating / version / last updated from the public store listing
+  let extFailed = 0;
+  await Promise.all((S.extensions?.items || []).filter(x => x.id && (!only)).map(async x => {
+    try { const l = await listing(x.id); x.users = l.users; if (l.rating != null) x.rating = l.rating; if (l.version) x.version = l.version; if (l.updated) x.updated = l.updated; x.checkedAt = S.generatedAt = new Date(now).toISOString(); }
+    catch (e) { extFailed++; x.checkError = String(e.message).slice(0, 80); }
+  }));
+  if (S.extensions) { S.extensions.asOf = new Date(now).toISOString().slice(0, 10); S.extensions.source = 'Chrome Web Store public listings, refreshed daily'; }
+  // WhatStack: its own usage data (users, scans) from its Supabase project
+  try { if (!only && E('WHATSTACK_URL') && E('WHATSTACK_KEY')) { S.extensionAnalytics = S.extensionAnalytics || {}; S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl = await whatstackAnalytics(E('WHATSTACK_URL'), E('WHATSTACK_KEY')); } }
+  catch (e) { S.extensionAnalytics = S.extensionAnalytics || {}; log('whatstack failed', e.message); if (S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl) S.extensionAnalytics.jjhagjfpflmoloejdpcchceacgofaahl.error = String(e.message).slice(0, 100); }
   S.generatedAt = new Date(now).toISOString();
   const H = S.history || {}, k = new Date(now).toISOString().slice(0, 10), snap = { ...(H[k] || {}) };
   for (const a of S.apps) if (a.ok && !a.noAuth && typeof a.total === 'number') snap[a.firebase] = a.total;
   for (const x of (S.extensions?.items || [])) snap['ext:' + x.name] = x.users;
+  const wa = S.extensionAnalytics?.jjhagjfpflmoloejdpcchceacgofaahl; if (wa) { snap['wa:whatstack-users'] = wa.users; snap['wa:whatstack-scans'] = wa.scans; }
   H[k] = snap; S.history = Object.fromEntries(Object.keys(H).sort().slice(-400).map(d => [d, H[d]]));
   const admins = []; for (const [p, l] of Object.entries(lists)) for (const x of l) if (x.admin) admins.push({ project: p, app: S.apps.find(a => a.firebase === p)?.name, ...x });
   if (!dryRun) {
@@ -144,5 +157,5 @@ export async function refreshAll({ only = null, dryRun = false, log = () => {} }
     await up('summary.json', S);
   }
   let alerts = null; try { alerts = await alertCheck(S, { dryRun }); } catch (e) { alerts = { error: String(e.message).slice(0, 120) }; }
-  return { alerts, projects: apps.length, failed, usersLists: Object.keys(lists).length, admins: admins.length, totals: Object.fromEntries(apps.slice(0, 5).map(a => [a.firebase, a.total])) };
+  return { alerts, extensions: (S.extensions?.items || []).length, extFailed, projects: apps.length, failed, usersLists: Object.keys(lists).length, admins: admins.length, totals: Object.fromEntries(apps.slice(0, 5).map(a => [a.firebase, a.total])) };
 }
