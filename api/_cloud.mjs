@@ -84,8 +84,8 @@ const up = (name, data) => put(name, JSON.stringify(data), { access: 'private', 
 
 /* ---------- Google Chat alert: any app with N or more new sign-ups in a day ---------- */
 const devName = /[\s_-]*(dev|development|test|testing|staging|stage|qa)$/i;
-async function sendChat(text) {
-  const hook = E('GCHAT_WEBHOOK');
+async function sendChat(text, hookFromSettings) {
+  const hook = hookFromSettings || E('GCHAT_WEBHOOK');
   if (!hook) return false;
   const r = await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error('Google Chat said ' + r.status);
@@ -131,11 +131,11 @@ export async function alertCheck(S, { dryRun = false } = {}) {
   if (!lines.length) return { sent: false, count: 0 };
   const text = `*Sign-up alert: ${min}+ in a day*\n` + lines.map(l => '• ' + l).join('\n') + `\nOpen the dashboard: https://brilworks-super-admin.vercel.app`;
   if (dryRun) return { sent: false, count: lines.length, preview: text };
-  const sent = await sendChat(text);
+  const sent = await sendChat(text, cfg.webhook);
   if (sent) await up('alerts-state.json', next);     // only remember it once Google Chat accepted the message
-  return { sent, count: lines.length, note: sent ? undefined : 'GCHAT_WEBHOOK is not set, nothing sent' };
+  return { sent, count: lines.length, note: sent ? undefined : 'No Google Chat webhook is set, nothing sent' };
 }
-export async function chatTest() { const c = await alertSettings(); return sendChat(`Super Admin dashboard: Google Chat connection works. You will get a message here when an app has ${c.minDaily} or more new sign-ups or downloads in a day.`); }
+export async function chatTest() { const c = await alertSettings(); return sendChat(`Super Admin dashboard: Google Chat connection works. You will get a message here when an app has ${c.minDaily} or more new sign-ups or downloads in a day.`, c.webhook); }
 
 /** Re-reads every project, updates stats + users + admins + daily history in the live data store. `only` limits to some project ids (for tests). */
 export async function refreshAll({ only = null, dryRun = false, log = () => {} } = {}) {

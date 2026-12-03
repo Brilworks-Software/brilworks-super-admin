@@ -64,7 +64,7 @@ export async function appStoreListing(previous = []) {
       out.push({ name: a.attributes.name, bundleId: a.attributes.bundleId || null, appleId: a.id, platform: (live || top)?.attributes.platform || null,
         liveVersion: live?.attributes.versionString || null, liveState: live ? nice(live.attributes.appStoreState) : null,
         pendingVersion: pend?.attributes.versionString || null, pendingState: pend ? nice(pend.attributes.appStoreState) : null,
-        rating: old.rating ?? null, ratingCount: old.ratingCount ?? null, notes: '' });
+        rating: old.rating ?? null, ratingCount: old.ratingCount ?? null, notes: (live || top)?.attributes.platform === 'MAC_OS' ? 'macOS' : 'iOS' });
     }));
   }
   return out.sort((x, y) => x.name.localeCompare(y.name));
