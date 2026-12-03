@@ -7,7 +7,7 @@ import { whatstackAnalytics } from './_whatstack.mjs';
 import { extensionStoreStats } from './_analytics.mjs';
 import { allowedExtensions, summarise } from './_usage.mjs';
 import { playInstalls } from './_play.mjs';
-import { appStoreDownloads } from './_asc.mjs';
+import { appStoreDownloads, appStoreListing } from './_asc.mjs';
 import { alertSettings } from './settings.mjs';
 
 const DAY = 86400000;
@@ -174,6 +174,9 @@ export async function refreshAll({ only = null, dryRun = false, log = () => {} }
   // App Store downloads (read-only key)
   try { if (!only && E('ASC_PRIVATE_KEY')) { S.appStoreStats = { fetchedAt: new Date(now).toISOString(), ...(await appStoreDownloads(8)) }; } }
   catch (e) { S.appStoreStats = { ...(S.appStoreStats || {}), error: String(e.message).slice(0, 160) }; log('app store failed', e.message); }
+  // App Store listing (live and waiting versions), refreshed each run; keeps the old list if Apple fails
+  try { if (!only && E('ASC_PRIVATE_KEY')) { const data = await appStoreListing(S.snapshots?.ios?.data); if (data.length) { S.snapshots = { ...(S.snapshots || {}), ios: { ...(S.snapshots?.ios || {}), at: new Date(now).toISOString(), data } }; } } }
+  catch (e) { log('app store listing failed', e.message); }
   // Google Play installs (keyless, read-only); only when running on Vercel
   try { if (!only && E('VERCEL')) { S.playStats = { fetchedAt: new Date(now).toISOString(), apps: await playInstalls((S.snapshots?.play?.data || []).map(a => a.package).filter(Boolean)) }; } }
   catch (e) { S.playStats = { ...(S.playStats || {}), error: String(e.message).slice(0, 160), fetchedAt: S.playStats?.fetchedAt }; log('play failed', e.message); }

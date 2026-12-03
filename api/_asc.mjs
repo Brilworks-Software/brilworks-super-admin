@@ -44,3 +44,28 @@ export async function appStoreDownloads(days = 8) {
   }
   return { apps: out, daysRead: ok, daysWithoutData: noData };
 }
+
+/** Store listing for every app (live version, waiting version and their state), refreshed from App Store Connect.
+ *  Ratings are not available to the read-only key, so they are carried over from the previous list. */
+const STATE = { READY_FOR_SALE: 'Ready for Distribution', PREPARE_FOR_SUBMISSION: 'Prepare for Submission', WAITING_FOR_REVIEW: 'Waiting for Review', IN_REVIEW: 'In Review',
+  REJECTED: 'Rejected', METADATA_REJECTED: 'Rejected', DEVELOPER_REJECTED: 'Developer Rejected', INVALID_BINARY: 'Invalid Binary', PENDING_DEVELOPER_RELEASE: 'Pending Developer Release',
+  PENDING_APPLE_RELEASE: 'Pending Apple Release', PROCESSING_FOR_APP_STORE: 'Processing for App Store', REMOVED_FROM_SALE: 'Removed from Sale', DEVELOPER_REMOVED_FROM_SALE: 'Removed from Sale' };
+const nice = s => STATE[s] || String(s || '').toLowerCase().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+export async function appStoreListing(previous = []) {
+  const token = jwt(), prev = new Map((previous || []).map(a => [a.appleId, a]));
+  const appsRes = await api('/v1/apps?limit=200&fields[apps]=name,bundleId', token);
+  if (!appsRes.ok) throw new Error('App Store apps list ' + appsRes.status);
+  const apps = (await appsRes.json()).data, out = [];
+  for (let i = 0; i < apps.length; i += 8) {
+    await Promise.all(apps.slice(i, i + 8).map(async a => {
+      let vs = [];
+      try { const r = await api(`/v1/apps/${a.id}/appStoreVersions?limit=10&fields[appStoreVersions]=versionString,appStoreState,platform`, token); if (r.ok) vs = (await r.json()).data || []; } catch {}
+      const live = vs.find(v => v.attributes.appStoreState === 'READY_FOR_SALE'), top = vs[0], pend = top && top !== live ? top : null, old = prev.get(a.id) || {};
+      out.push({ name: a.attributes.name, bundleId: a.attributes.bundleId || null, appleId: a.id, platform: (live || top)?.attributes.platform || null,
+        liveVersion: live?.attributes.versionString || null, liveState: live ? nice(live.attributes.appStoreState) : null,
+        pendingVersion: pend?.attributes.versionString || null, pendingState: pend ? nice(pend.attributes.appStoreState) : null,
+        rating: old.rating ?? null, ratingCount: old.ratingCount ?? null, notes: '' });
+    }));
+  }
+  return out.sort((x, y) => x.name.localeCompare(y.name));
+}
