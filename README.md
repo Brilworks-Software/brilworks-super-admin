@@ -33,7 +33,7 @@ Vercel Cron, 8:00 AM IST, once every 24 hours
 | Daily history, change columns, Insights | The dashboard's own snapshots | One user-count snapshot per day in Blob | Daily |
 | App Store downloads | App Store Connect, Sales and Trends | API key `ASC_*`, role Sales and Reports | Daily (Apple is about a day late) |
 | App Store listing (live and waiting versions, states) | App Store Connect, apps and versions | Same key | Daily |
-| Google Play installs | Play Console monthly reports in Cloud Storage | Keyless: Vercel OIDC to a Workload Identity pool to the read-only service account `PLAY_SA_EMAIL` | Daily, **currently blocked** (see Open items) |
+| Google Play installs | Play Console monthly reports in Cloud Storage (`PLAY_BUCKET`) | Read-only Cloud Storage consent of `digital@brilworks.com` (`PLAY_REFRESH_TOKEN`, same OAuth client as `GA_*`). Google does not open the report bucket to the service account, which stays as a fallback | Daily. Play reports run about 5 days behind |
 | Google Play listing (status, version) | Saved list from Play Console | Not available from any API; saved snapshot | Manual |
 | Chrome extensions (users, rating, version) | Public Web Store pages | Page read with retry; a known count is never overwritten by 0 | Daily |
 | Extension store analytics (views, installs, countries, sources) | Web Store Analytics (Google Analytics properties) | OAuth refresh token for `digital@brilworks.com`, Viewer (`GA_*`) | Daily |
@@ -64,7 +64,7 @@ Extensions send a random install ID (hashed again on the server with `USAGE_SALT
 - Cron and storage: `CRON_SECRET`, `BLOB_READ_WRITE_TOKEN`
 - Firebase and Supabase: `FIREBASE_REFRESH_TOKEN`, `SUPABASE_<ID>_URL`, `SUPABASE_<ID>_KEY`
 - App Store: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`, `ASC_VENDOR_NUMBER`
-- Google Play: `GCP_PROJECT_NUMBER`, `PLAY_SA_EMAIL`, `PLAY_BUCKET`
+- Google Play: `PLAY_BUCKET`, `PLAY_REFRESH_TOKEN`; fallback `GCP_PROJECT_NUMBER`, `PLAY_SA_EMAIL`
 - Extension analytics: `GA_CLIENT_ID`, `GA_CLIENT_SECRET`, `GA_REFRESH_TOKEN`, `GCP_PROJECT_ID`
 - Usage collector: `USAGE_EXT_IDS`, `USAGE_SALT`
 - WhatStack: `WHATSTACK_URL`, `WHATSTACK_KEY`
@@ -89,7 +89,7 @@ Extensions send a random install ID (hashed again on the server with `USAGE_SALT
 
 ## Open items
 
-- **Google Play installs** are blocked: the service account has the right Play Console permission but Cloud Storage still refuses the report bucket.
+- **Google Play reports** lag about 5 days, and the Total installs column reads 0 (daily and 30-day installs are correct).
 - **Google Play listing** has no API; it is a saved snapshot.
 - **Usage inside extensions** stays empty until the updated extensions are approved and users update.
 - **Daily history** needs a few days of snapshots before the change columns are meaningful.
