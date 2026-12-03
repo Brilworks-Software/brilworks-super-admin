@@ -8,6 +8,7 @@ import { extensionStoreStats } from './_analytics.mjs';
 import { allowedExtensions, summarise } from './_usage.mjs';
 import { playInstalls } from './_play.mjs';
 import { appStoreDownloads } from './_asc.mjs';
+import { alertSettings } from './settings.mjs';
 
 const DAY = 86400000;
 const day = t => new Date(t + 330 * 60000).toISOString().slice(0, 10); // IST, same as the Mac collector
@@ -91,10 +92,13 @@ async function sendChat(text) {
   return true;
 }
 export async function alertCheck(S, { dryRun = false } = {}) {
-  const min = Number(E('ALERT_MIN_DAILY') || 20);
+  const cfg = await alertSettings();   // set from the dashboard (Notifications page)
+  if (!cfg.enabled) return { sent: false, count: 0, note: 'Alerts are switched off in settings' };
+  const min = Number(cfg.minDaily || E('ALERT_MIN_DAILY') || 20), muted = new Set(cfg.muted || []);
   const state = (await readData('alerts-state.json', 0)) || {};   // { "<project>|<date>": lastAlertedCount }
   const lines = [], next = { ...state };
-  for (const a of S.apps) {
+  for (const a of cfg.signups ? S.apps : []) {
+    if (muted.has('fb:' + a.firebase)) continue;
     if (!a.ok || a.noAuth || !Array.isArray(a.daily) || devName.test(a.name || '') || devName.test(a.firebase)) continue;
     for (const [d, n] of a.daily.slice(-2)) {            // yesterday and today (IST), so a daily run still catches yesterday
       const level = n, prev = state[a.firebase + '|' + d] || 0, key = a.firebase + '|' + d;
@@ -105,19 +109,21 @@ export async function alertCheck(S, { dryRun = false } = {}) {
     }
   }
   // Play downloads: same 20-a-day rule, using the store's own daily installs
-  for (const [pkg, v] of Object.entries(S.playStats?.apps || {})) {
+  for (const [pkg, v] of Object.entries(cfg.play ? S.playStats?.apps || {} : {})) {
+    if (muted.has('play:' + pkg)) continue;
     const key = 'play:' + pkg + '|' + v.date, prev = state[key] || 0, n = v.installs1;
     const app = (S.snapshots?.play?.data || []).find(a => a.package === pkg);
     if (n >= min && (prev === 0 || n >= prev * 2)) { lines.push(`${app?.title || pkg} (Google Play): ${n} downloads on ${v.date}`); next[key] = n; }
   }
   // App Store downloads: same rule
-  for (const [b, v] of Object.entries(S.appStoreStats?.apps || {})) {
+  for (const [b, v] of Object.entries(cfg.ios ? S.appStoreStats?.apps || {} : {})) {
+    if (muted.has('ios:' + b)) continue;
     const key = 'ios:' + b + '|' + v.date, prev = state[key] || 0, n = v.downloads1;
     if (v.date && n >= min && (prev === 0 || n >= prev * 2)) { lines.push(`${v.name} (App Store): ${n} downloads on ${v.date}`); next[key] = n; }
   }
   // Chrome extension installs (store listing analytics): same rule
-  for (const [id, v] of Object.entries(S.extensionStore?.items || {})) {
-    if (!v.date) continue; const x = (S.extensions?.items || []).find(e => e.id === id), key = 'ext:' + id + '|' + v.date, prev = state[key] || 0, n = v.installs1;
+  for (const [id, v] of Object.entries(cfg.ext ? S.extensionStore?.items || {} : {})) {
+    if (!v.date || muted.has('ext:' + id)) continue; const x = (S.extensions?.items || []).find(e => e.id === id), key = 'ext:' + id + '|' + v.date, prev = state[key] || 0, n = v.installs1;
     if (n >= min && (prev === 0 || n >= prev * 2)) { lines.push(`${x?.name || id} (Chrome extension): ${n} installs on ${v.date}`); next[key] = n; }
   }
   const keep = new Date(Date.now() - 10 * DAY).toISOString().slice(0, 10);
@@ -129,7 +135,7 @@ export async function alertCheck(S, { dryRun = false } = {}) {
   if (sent) await up('alerts-state.json', next);     // only remember it once Google Chat accepted the message
   return { sent, count: lines.length, note: sent ? undefined : 'GCHAT_WEBHOOK is not set, nothing sent' };
 }
-export async function chatTest() { return sendChat('Super Admin dashboard: Google Chat connection works. You will get a message here when an app has 20 or more new sign-ups in a day.'); }
+export async function chatTest() { const c = await alertSettings(); return sendChat(`Super Admin dashboard: Google Chat connection works. You will get a message here when an app has ${c.minDaily} or more new sign-ups or downloads in a day.`); }
 
 /** Re-reads every project, updates stats + users + admins + daily history in the live data store. `only` limits to some project ids (for tests). */
 export async function refreshAll({ only = null, dryRun = false, log = () => {} } = {}) {
