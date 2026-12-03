@@ -25,8 +25,19 @@ function csv(text) {
 const num = v => Number(String(v ?? '').replace(/[^0-9.-]/g, '')) || 0;
 
 /** Returns { [packageName]: {date, installs1, installs7, installs30, totalUserInstalls, activeDevices, daily:[[date,n]x30]} } */
+// Reports are read with the dashboard owner's own read-only Cloud Storage consent (PLAY_REFRESH_TOKEN), because Google does not
+// open the report bucket to the service account. The keyless service account is the fallback.
+async function storageToken() {
+  if (E('PLAY_REFRESH_TOKEN') && E('GA_CLIENT_ID')) {
+    const j = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: E('PLAY_REFRESH_TOKEN'), client_id: E('GA_CLIENT_ID'), client_secret: E('GA_CLIENT_SECRET') }) })).json();
+    if (j.access_token) return j.access_token;
+  }
+  return googleToken('https://www.googleapis.com/auth/devstorage.read_only');
+}
+
 export async function playInstalls(packages = []) {
-  const token = await googleToken('https://www.googleapis.com/auth/devstorage.read_only'), H = { Authorization: 'Bearer ' + token };
+  const token = await storageToken(), H = { Authorization: 'Bearer ' + token };
   const now = new Date(), ym = d => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
   const months = [ym(now), ym(new Date(now.getTime() - 31 * DAY))];
   // Reports have fixed names, so read them directly instead of listing the bucket
